@@ -56,3 +56,40 @@ export const artigos: Artigo[] = [
 export function artigoPorId(id: string): Artigo | undefined {
   return artigos.find((a) => a.id === id)
 }
+
+export type PostDoPainel = {
+  id: string
+  titulo: string
+  descricao?: string
+  data?: string
+  capa?: { url?: string; alt?: string }
+  capaAlt?: string
+}
+
+export function dataPorExtenso(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
+  if (!m) return iso
+  return `${m[3]}/${m[2]}/${m[1]}`
+}
+
+/** Os quatro do repositório mais os posts do Blog no painel. O mesmo id não duplica. */
+export function juntarArtigos(painel: PostDoPainel[] | undefined, autorPainel: string): Artigo[] {
+  const porId = new Map<string, Artigo>()
+  for (const artigo of artigos) porId.set(artigo.id, artigo)
+  for (const post of painel ?? []) {
+    if (!post.id || !post.titulo) continue
+    const ja = porId.get(post.id)
+    const capaHttp = post.capa?.url?.startsWith('http') ? post.capa.url : undefined
+    porId.set(post.id, {
+      id: post.id,
+      titulo: post.titulo,
+      dataIso: (post.data || ja?.dataIso || '').slice(0, 10),
+      data: post.data ? dataPorExtenso(post.data) : ja?.data || '',
+      autor: ja?.autor || autorPainel,
+      capa: capaHttp || ja?.capa || '',
+      capaAlt: post.capaAlt || post.capa?.alt || ja?.capaAlt || '',
+      corpo: ja?.corpo || '',
+    })
+  }
+  return [...porId.values()].sort((a, b) => (a.dataIso < b.dataIso ? 1 : a.dataIso > b.dataIso ? -1 : 0))
+}

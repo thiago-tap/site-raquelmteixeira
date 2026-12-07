@@ -78,6 +78,14 @@ export type Vitrine = {
     texto: string
     ordem?: number
   }>
+  blog?: Array<{
+    id: string
+    titulo: string
+    descricao?: string
+    data?: string
+    capa?: { url?: string; alt?: string }
+    capaAlt?: string
+  }>
   contato?: {
     whatsapp?: { numero?: string; mensagem?: string; exibicao?: string }
     instagram?: { usuario?: string; url?: string }
@@ -163,10 +171,16 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
     pacotes: dados.pacotes && dados.pacotes.length >= 1 ? dados.pacotes : fallback.pacotes,
     depoimentos: dados.depoimentos?.length ? dados.depoimentos : fallback.depoimentos,
     contato: {
-      whatsapp: {
-        ...fallback.contato?.whatsapp,
-        ...dados.contato?.whatsapp,
-      },
+      whatsapp: seedFoto
+        ? {
+            ...fallback.contato?.whatsapp,
+            numero: dados.contato?.whatsapp?.numero || fallback.contato?.whatsapp?.numero,
+            exibicao: dados.contato?.whatsapp?.exibicao || fallback.contato?.whatsapp?.exibicao,
+          }
+        : {
+            ...fallback.contato?.whatsapp,
+            ...dados.contato?.whatsapp,
+          },
       instagram: { ...fallback.contato?.instagram, ...dados.contato?.instagram },
       email: dados.contato?.email || fallback.contato?.email,
     },
@@ -192,6 +206,57 @@ export async function buscarVitrine(): Promise<Vitrine> {
     return mesclarComFallback(dados)
   } catch {
     return fallback
+  }
+}
+
+export type ArtigoRemoto = {
+  id: string
+  titulo: string
+  descricao: string
+  data: string
+  capaUrl?: string
+  capaAlt?: string
+  corpo: string
+}
+
+function urlDaVitrine(): string {
+  return typeof import.meta.env.SITE_VITRINE_URL === 'string' ? import.meta.env.SITE_VITRINE_URL : ''
+}
+
+/** Corpo público. 404 vira null (cai no texto do repositório). Falha de rede não inventa texto. */
+export async function buscarArtigo(id: string): Promise<ArtigoRemoto | 'falha' | null> {
+  const base = urlDaVitrine().replace(/\/$/, '')
+  if (!base || !id) return null
+  try {
+    const resposta = await fetch(`${base}/artigo/${encodeURIComponent(id)}`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(2_500),
+    })
+    if (resposta.status === 404) return null
+    if (!resposta.ok) return 'falha'
+    const dados = (await resposta.json()) as {
+      id?: string
+      titulo?: string
+      descricao?: string
+      data?: string
+      corpo?: string
+      capa?: { url?: string; alt?: string }
+      capaAlt?: string
+    }
+    const corpo = typeof dados.corpo === 'string' ? dados.corpo.trim() : ''
+    if (!dados.id || !dados.titulo || !corpo) return 'falha'
+    const capaUrl = dados.capa?.url?.startsWith('http') ? dados.capa.url : undefined
+    return {
+      id: dados.id,
+      titulo: dados.titulo,
+      descricao: dados.descricao?.trim() || '',
+      data: (dados.data || '').slice(0, 10),
+      capaUrl,
+      capaAlt: dados.capaAlt || dados.capa?.alt,
+      corpo,
+    }
+  } catch {
+    return 'falha'
   }
 }
 

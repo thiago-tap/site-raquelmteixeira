@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro'
 import CarrosselArtigos from '../components/CarrosselArtigos.astro'
 import FormularioContato from '../components/FormularioContato.astro'
-import { artigos } from '../data/artigos'
+import { juntarArtigos } from '../data/artigos'
 import { comoFunciona, diferenciais, fotoHero, hero, parceria, quemSou, selos } from '../data/legado'
 import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
 
@@ -11,6 +11,7 @@ const marca = marcaDoSite(dados)
 const whatsapp = linkWhatsapp(dados)
 const areas = areasParaHome(dados)
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
+const artigos = juntarArtigos(dados.blog, marca)
 ---
 
 <Base
