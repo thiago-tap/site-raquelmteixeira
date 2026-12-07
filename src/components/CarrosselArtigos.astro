@@ -11,7 +11,7 @@ const { artigos } = Astro.props
       artigos.map((artigo) => (
         <article class="card-artigo">
           <a href={`/conteudo/${artigo.id}/`}>
-            <img src={artigo.capa} alt={artigo.capaAlt} width="640" height="360" loading="lazy" decoding="async" />
+            {artigo.capa && <img src={artigo.capa} alt={artigo.capaAlt} width="640" height="360" loading="lazy" decoding="async" />}
             <p class="card-artigo__meta">
               <time datetime={artigo.dataIso}>{artigo.data}</time>
               <span>{artigo.autor}</span>

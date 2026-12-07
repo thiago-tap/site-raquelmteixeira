@@ -1,11 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro'
-import { artigos } from '../../data/artigos'
+import { juntarArtigos } from '../../data/artigos'
 import { buscarVitrine, linkWhatsapp, marcaDoSite } from '../../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
 const whatsapp = linkWhatsapp(dados)
+const artigos = juntarArtigos(dados.blog, marca)
 ---
 
 <Base
@@ -26,7 +27,7 @@ const whatsapp = linkWhatsapp(dados)
           artigos.map((artigo) => (
             <article class="card-artigo">
               <a href={`/conteudo/${artigo.id}/`}>
-                <img src={artigo.capa} alt={artigo.capaAlt} width="640" height="360" loading="lazy" decoding="async" />
+                {artigo.capa && <img src={artigo.capa} alt={artigo.capaAlt} width="640" height="360" loading="lazy" decoding="async" />}
                 <p class="card-artigo__meta">
                   <span>Conteúdo</span>
                   <time datetime={artigo.dataIso}>{artigo.data}</time>
