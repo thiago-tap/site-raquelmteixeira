@@ -10,27 +10,26 @@ export const fallback: Vitrine = {
     fotografo: 'Raquel Moreira Teixeira',
     especialidade: 'Advogada · OAB/DF 27.389',
     frase:
-      'Advocacia em Brasília para pessoas com TEA e PCD, trânsito, proteção de dados, penal, consumidor e família — com acompanhamento claro em cada etapa.',
-    lema: 'Atendimento personalizado, carteira limitada e comunicação direta.',
+      'Advocacia online em família e sucessões, trânsito, direitos de pessoas com TEA e PCD, e consumidor.',
+    lema: 'Personalizado. Humanizado. Estratégico.',
     cidade: 'Brasília',
     uf: 'DF',
     descricao:
-      'Raquel Moreira Teixeira, OAB/DF 27.389: advocacia em TEA e PCD, trânsito, LGPD, penal, consumidor e família. Fale no WhatsApp.',
+      'Raquel Moreira Teixeira, OAB/DF 27.389. Família, trânsito, TEA e PCD e consumidor. Atendimento somente online. Fale no WhatsApp.',
     tituloSeo: 'Raquel Moreira Teixeira | Advogada em Brasília',
   },
   analytics: { gaId: '', gtmId: 'GTM-WN3MJJZC' },
   inicio: {
     especialidade: 'Advogada em Brasília · OAB/DF 27.389',
-    frase:
-      'TEA e PCD, trânsito, proteção de dados, penal, consumidor ou família — converse e saiba o próximo passo do seu caso.',
+    frase: 'Família, trânsito, TEA e PCD e consumidor. Atendimento somente online.',
   },
   sobre: {
     titulo: 'Quem sou',
     subtitulo: 'Raquel Moreira Teixeira',
     resumo:
-      'Sou Raquel Moreira Teixeira, inscrita na OAB/DF sob o nº 27.389. Atuo em direitos de pessoas com TEA e PCD, trânsito, LGPD, penal, consumidor e família, com análise cuidadosa de cada caso.',
+      'Advogada inscrita na OAB/DF sob o nº 27.389, com atuação em família e sucessões, trânsito e direitos de pessoas com TEA e PCD.',
     apresentacao:
-      'Sou Raquel Moreira Teixeira, advogada inscrita na OAB/DF sob o nº 27.389. O atendimento começa pela escuta do caso e segue com um plano claro: documentos, prazos e o que acontece em cada etapa.\n\nAtuo em direitos de pessoas com TEA e deficiência, direito de trânsito, consultoria em proteção de dados (LGPD), direito penal, direito do consumidor e família e sucessões. A premissa é o amparo da lei e a comunicação direta com quem me procura.',
+      'Advogada inscrita na OAB/DF sob o nº 27.389, com atuação em Direito de Família e Sucessões, Direito de Trânsito e na defesa dos direitos das Pessoas com Transtorno do Espectro Autista (TEA) e das Pessoas com Deficiência (PCD). Especialista em Direito do Trabalho, Direito Administrativo e Direito Administrativo Disciplinar.',
     estilo: 'Atendimento personalizado, carteira limitada e meios digitais.',
   },
   diferenciais: [
@@ -92,16 +91,16 @@ export const fallback: Vitrine = {
   faq: [
     {
       id: 'onde',
-      pergunta: 'O atendimento é em Brasília?',
+      pergunta: 'O atendimento é presencial?',
       resposta:
-        'A inscrição é na OAB/DF e o contato é por WhatsApp. No primeiro contato alinhamos se o caso segue à distância, presencial ou os dois.',
+        'Não. O atendimento é somente online, pelo WhatsApp. A inscrição na OAB é do Distrito Federal.',
       ordem: 1,
     },
     {
       id: 'tea',
       pergunta: 'Quais direitos de TEA e PCD você acompanha?',
       resposta:
-        'Pedidos ligados a saúde, educação, assistência, isenções, CIPTEA, passe livre, atendimento prioritário e outros direitos previstos em lei. O caso concreto define o pedido.',
+        'Saúde, educação, atendimento prioritário, passe livre, CIPTEA, vaga prioritária e outros direitos previstos em lei. O caso concreto define o pedido.',
       ordem: 2,
     },
     {
@@ -112,10 +111,9 @@ export const fallback: Vitrine = {
       ordem: 3,
     },
     {
-      id: 'lgpd',
-      pergunta: 'A consultoria em LGPD serve para qual empresa?',
-      resposta:
-        'Para empresas que tratam dados pessoais e precisam se adequar à Lei 13.709/2018. No contato entendemos o porte e o que já existe de política e contrato.',
+      id: 'familia',
+      pergunta: 'Quais assuntos de família você acompanha?',
+      resposta: 'Ação de alimentos, divórcio, união estável e inventário.',
       ordem: 4,
     },
     {
@@ -128,18 +126,18 @@ export const fallback: Vitrine = {
   ],
   pacotes: [
     {
-      id: 'tea-e-pcd',
-      nome: 'TEA e PCD',
+      id: 'familia-e-sucessoes',
+      nome: 'Família e sucessões',
       ordem: 1,
       preco: 0,
       sobConsulta: true,
-      cobertura: 'Saúde, educação e benefícios',
-      chamada: 'Direitos de pessoas com TEA e deficiência',
+      cobertura: 'Alimentos, divórcio e inventário',
+      chamada: 'Família e sucessões',
       mensagemWhatsapp:
-        'Olá, Dra. Raquel! Vi no site a área de TEA e PCD e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Saúde, educação e assistência', 'Isenções e CIPTEA', 'Prioridade, passe livre e vaga'],
+        'Olá, Dra. Raquel! Vi no site a área de Família e sucessões e gostaria de entender o próximo passo no meu caso.',
+      itens: ['Ação de alimentos', 'Divórcio', 'União estável', 'Inventário'],
       destaque: true,
-      selo: 'TEA e PCD',
+      selo: 'Família',
     },
     {
       id: 'transito',
@@ -151,65 +149,37 @@ export const fallback: Vitrine = {
       chamada: 'Defesa e recursos de trânsito',
       mensagemWhatsapp:
         'Olá, Dra. Raquel! Vi no site a área de Direito de trânsito e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Multas', 'Suspensão e cassação', 'Pontos e CNH provisória'],
+      itens: ['Defesas administrativas', 'Suspensão e cassação', 'Pontos e CNH provisória'],
       destaque: false,
       selo: 'Trânsito',
     },
     {
-      id: 'lgpd',
-      nome: 'LGPD',
+      id: 'tea-e-pcd',
+      nome: 'TEA e PCD',
       ordem: 3,
       preco: 0,
       sobConsulta: true,
-      cobertura: 'Empresas',
-      chamada: 'Adequação à Lei 13.709/2018',
+      cobertura: 'Saúde, educação e documentos',
+      chamada: 'Direitos de pessoas com TEA e deficiência',
       mensagemWhatsapp:
-        'Olá, Dra. Raquel! Vi no site a área de LGPD e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Diagnóstico', 'Políticas e contratos', 'Implementação'],
+        'Olá, Dra. Raquel! Vi no site a área de TEA e PCD e gostaria de entender o próximo passo no meu caso.',
+      itens: ['Saúde e educação', 'CIPTEA e passe livre', 'Atendimento e vaga prioritária'],
       destaque: false,
-      selo: 'Dados',
-    },
-    {
-      id: 'penal',
-      nome: 'Direito penal',
-      ordem: 4,
-      preco: 0,
-      sobConsulta: true,
-      cobertura: 'Polícia, processo e execução',
-      chamada: 'Acompanhamento penal em cada fase',
-      mensagemWhatsapp:
-        'Olá, Dra. Raquel! Vi no site a área de Direito penal e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Delegacia', 'Processo e recursos', 'Execução penal'],
-      destaque: false,
-      selo: 'Penal',
+      selo: 'TEA e PCD',
     },
     {
       id: 'consumidor',
       nome: 'Direito do consumidor',
-      ordem: 5,
+      ordem: 4,
       preco: 0,
       sobConsulta: true,
-      cobertura: 'Saúde, banco e cobrança',
-      chamada: 'Plano de saúde, dívida e contrato',
+      cobertura: 'Cartão e consignado',
+      chamada: 'Danos morais',
       mensagemWhatsapp:
         'Olá, Dra. Raquel! Vi no site a área de Direito do consumidor e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Plano de saúde', 'Cobrança indevida', 'Contrato bancário'],
+      itens: ['Danos morais (cartão e consignado)'],
       destaque: false,
       selo: 'Consumidor',
-    },
-    {
-      id: 'familia-e-sucessoes',
-      nome: 'Família e sucessões',
-      ordem: 6,
-      preco: 0,
-      sobConsulta: true,
-      cobertura: 'Cartório e alimentos',
-      chamada: 'Inventário, divórcio e alimentos',
-      mensagemWhatsapp:
-        'Olá, Dra. Raquel! Vi no site a área de Família e sucessões e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Inventário extrajudicial', 'Divórcio extrajudicial', 'Ação de alimentos'],
-      destaque: false,
-      selo: 'Família',
     },
   ],
   depoimentos: [],

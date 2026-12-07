@@ -1,34 +1,41 @@
 /** Texto visível de raquelmteixeira.adv.br em 07/12/2026. Não resumir. */
 
+export const mensagemWhatsapp =
+  'Olá, Dra. Raquel! Vi o site e gostaria de conversar sobre o meu caso.'
+
+export const whatsappExtra = {
+  numero: '5561999668789',
+  exibicao: '(61) 99966-8789',
+}
+
+export function linkWhatsappExtra(): string {
+  return `https://wa.me/${whatsappExtra.numero}?text=${encodeURIComponent(mensagemWhatsapp)}`
+}
+
 export const hero = {
-  titulo: 'SEJA BEM-VINDO(A)!',
-  subtitulo:
-    'Precisando de um especialista em Direito das Pessoas com Transtorno do Espectro Autista (TEA) e PCD, Direito de Trânsito, Lei Geral de Proteção de Dados (LGPD), Direito Penal, Direito do Consumidor e Inventário?',
+  titulo: 'Família, trânsito, TEA e PCD e Consumidor',
   paragrafos: [
     'Precisa de orientação e tem dúvidas sobre os seus direitos? Não fique mais na incerteza!',
-    'Saiba como resolver em minutos com quem entende do assunto.',
+    'Converse com quem acompanha o caso com clareza, do primeiro contato à conclusão.',
     'Nossa missão é encontrar a melhor solução jurídica para você.',
   ],
-  ctaTitulo: 'Quero um atendimento Personalizado!',
+  ctaTitulo: 'Atendimento personalizado',
   ctaApoio: 'Entre em contato agora mesmo!',
-  ctaBotao: 'Enviar Mensagem',
+  ctaBotao: 'Falar no WhatsApp',
 }
 
 export const selos = [
-  { linha: 'Atendimento personalizado', forte: 'Satisfação garantida', icone: 'atendimento' as const },
-  { linha: 'Carteira limitada de clientes', forte: 'Compromisso com a qualidade', icone: 'qualidade' as const },
-  { linha: 'Referência em atendimento', forte: 'Supere as expectativas', icone: 'referencia' as const },
+  { linha: 'Personalizado', forte: 'Atendimento próximo em cada etapa', icone: 'atendimento' as const },
+  { linha: 'Humanizado', forte: 'Carteira limitada de clientes', icone: 'qualidade' as const },
+  { linha: 'Estratégico', forte: 'Compromisso com cada caso', icone: 'referencia' as const },
 ]
 
 export const quemSou = {
   titulo: 'Quem Sou',
   nome: 'Raquel Moreira Teixeira',
   paragrafos: [
-    'Sou Raquel Moreira Teixeira, advogada há 17 anos, inscrita na OAB/DF sob o nº 27.389. Minha atuação é especializada em diversas áreas do direito, incluindo Direito do Trabalho, Direito Administrativo, Direito Administrativo Disciplinar, Direito de Trânsito, Direito das Pessoas com Transtorno do Espectro Autista (TEA) e com Deficiência (PCD). Além disso, sou consultora em Privacidade e Proteção de Dados, com foco na conformidade com a Lei Geral de Proteção de Dados (LGPD).',
-    'A excelência no atendimento aos meus clientes é a premissa principal do meu trabalho. Empenho-me incansavelmente na defesa das causas que me são confiadas, sempre buscando garantir o amparo da lei e do direito, além da realização dos interesses legítimos de cada cliente. Minha abordagem é detalhada e minuciosa, analisando cada caso com profundidade para assegurar que todas as nuances legais sejam consideradas.',
-    'Minha trajetória na advocacia é marcada pela seriedade e compromisso. Meu conhecimento atualizado das legislações vigentes me permite oferecer uma representação legal robusta e estratégica, atendendo às necessidades específicas de cada cliente.',
-    'Também possuo uma compreensão aprofundada das necessidades legais de pessoas com TEA e PCD, trabalhando para garantir que seus direitos sejam respeitados e promovidos. Como consultora em Privacidade e Proteção de Dados, ajudo empresas a se adequarem à LGPD, mitigando riscos e protegendo informações sensíveis. Minha orientação tem sido essencial para muitas organizações que buscam conformidade com a nova legislação.',
-    'Minha dedicação à advocacia vai além do conhecimento técnico; sou movida por um profundo senso de justiça e uma vontade genuína de ajudar meus clientes a alcançarem seus objetivos legais. A confiança que inspiro é fruto de anos de trabalho árduo e um compromisso inabalável com a ética e a integridade. Seja na defesa de pessoas portadoras de TEA ou PCD, na orientação de empresas sobre a LGPD, no atendimento de casos sobre Direito do Consumidor ou Direito de Trânsito, sempre priorizo o amparo da lei e o cumprimento dos direitos dos meus clientes.',
+    'Advogada inscrita na OAB/DF sob o nº 27.389, com atuação em Direito de Família e Sucessões, Direito de Trânsito e na defesa dos direitos das Pessoas com Transtorno do Espectro Autista (TEA) e das Pessoas com Deficiência (PCD). Sua atuação profissional é pautada pela ética, responsabilidade, excelência técnica e compromisso com a justiça, aliando conhecimento jurídico, visão estratégica e atendimento humanizado à busca de soluções personalizadas para a defesa dos direitos e interesses de seus clientes.',
+    'Especialista em Direito do Trabalho, Direito Administrativo e Direito Administrativo Disciplinar.',
   ],
 }
 
@@ -72,13 +79,6 @@ export const diferenciais = [
       'Permite que possamos celebrar uma relação amistosa com nossos clientes e, ao mesmo tempo, compreender suas necessidades e buscar a satisfação de suas questões jurídicas com clareza, compreensão e ética. A transparência, para nós, é a base da confiança, fundamental para a relação advogado-cliente.',
   },
 ]
-
-export const parceria = {
-  titulo: 'Parcerias',
-  nome: 'Aaron Schwartz Martins dos Santos',
-  oab: 'OAB/DF 79.765',
-  texto: 'Advogado Especialista em Direito Penal e Processo Penal',
-}
 
 export const avisoRodape =
   'As informações neste site são apenas para fins de informação geral. Nada neste site deve ser considerado um conselho jurídico para qualquer caso ou situação individual. Esta informação não se destina a criar, e o recebimento ou visualização não constitui, uma relação advogado-cliente.'
