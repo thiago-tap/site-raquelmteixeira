@@ -1,4 +1,6 @@
 ---
+import { avisoRodape, linkedin } from '../data/legado'
+
 type Props = {
   marca: string
   frase?: string
@@ -68,7 +70,13 @@ const igHref = urlInstagramSegura(instagramUrl)
           </li>
         ))}
         <li>
-          <a href="/#sobre">Sobre</a>
+          <a href="/conteudo/">Conteúdo</a>
+        </li>
+        <li>
+          <a href="/#sobre">Quem sou</a>
+        </li>
+        <li>
+          <a href="/#parcerias">Parcerias</a>
         </li>
         <li>
           <a href="/#contato">Contato</a>
@@ -102,18 +110,16 @@ const igHref = urlInstagramSegura(instagramUrl)
         ) : null
       }
       {email ? <a href={`mailto:${email}`}>{email}</a> : null}
+      <a href={linkedin.url} target="_blank" rel="noopener noreferrer">{linkedin.nome}</a>
     </div>
   </div>
 
   <div class="rodape__base">
     <div class="envoltorio">
-      <p class="rodape__copy">© {ano} {marca}</p>
+      <p class="rodape__aviso">{avisoRodape}</p>
+      <p class="rodape__copy">Advogada {marca} © {ano} Todos os Direitos Reservados</p>
       <p class="rodape__credito">
-        Desenvolvido por:{' '}
-        <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer"
-          >Thiago Albuquerque</a
-        >
-        {' · '}Estúdio Sites
+        Desenvolvido por <a href="https://catiteo.com/" target="_blank" rel="noopener noreferrer">Catiteo</a>
       </p>
     </div>
   </div>

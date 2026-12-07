@@ -51,9 +51,15 @@ const processo = area.etapas
         <h2 class="secao__titulo">{area.nome}</h2>
         <p class="secao__apoio">{area.resumo}</p>
       </header>
-      <ul class="lista-resolve revelar">
-        {area.resolve.map((item) => <li>{item}</li>)}
-      </ul>
+      {
+        area.paragrafos?.length ? (
+          area.paragrafos.map((p) => <p class="secao__apoio">{p}</p>)
+        ) : (
+          <ul class="lista-resolve revelar">
+            {area.resolve.map((item) => <li>{item}</li>)}
+          </ul>
+        )
+      }
     </div>
   </section>
 
