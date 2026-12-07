@@ -1,0 +1,58 @@
+---
+import type { Artigo } from '../data/artigos'
+
+type Props = { artigos: Artigo[] }
+const { artigos } = Astro.props
+---
+
+<div class="carrossel" data-carrossel>
+  <div class="carrossel__trilho" data-carrossel-trilho tabindex="0">
+    {
+      artigos.map((artigo) => (
+        <article class="card-artigo">
+          <a href={`/conteudo/${artigo.id}/`}>
+            <img src={artigo.capa} alt={artigo.capaAlt} width="640" height="360" loading="lazy" decoding="async" />
+            <p class="card-artigo__meta">
+              <time datetime={artigo.dataIso}>{artigo.data}</time>
+              <span>{artigo.autor}</span>
+            </p>
+            <h3>{artigo.titulo}</h3>
+          </a>
+        </article>
+      ))
+    }
+  </div>
+  <div class="carrossel__controles">
+    <button type="button" data-carrossel-prev aria-label="Artigo anterior">←</button>
+    <button type="button" data-carrossel-next aria-label="Próximo artigo">→</button>
+  </div>
+</div>
+
+<script>
+  const raiz = document.querySelector('[data-carrossel]')
+  const trilho = raiz?.querySelector('[data-carrossel-trilho]')
+  if (raiz && trilho instanceof HTMLElement) {
+    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const passo = () => trilho.clientWidth * 0.86
+    const ir = (direcao: number) => {
+      const max = trilho.scrollWidth - trilho.clientWidth
+      const proximo = trilho.scrollLeft + direcao * passo()
+      if (proximo > max + 8) trilho.scrollTo({ left: 0, behavior: 'smooth' })
+      else trilho.scrollTo({ left: Math.max(0, proximo), behavior: 'smooth' })
+    }
+    raiz.querySelector('[data-carrossel-prev]')?.addEventListener('click', () => ir(-1))
+    raiz.querySelector('[data-carrossel-next]')?.addEventListener('click', () => ir(1))
+    if (!reduzir) {
+      let timer = window.setInterval(() => ir(1), 5000)
+      const parar = () => window.clearInterval(timer)
+      const seguir = () => {
+        parar()
+        timer = window.setInterval(() => ir(1), 5000)
+      }
+      raiz.addEventListener('mouseenter', parar)
+      raiz.addEventListener('mouseleave', seguir)
+      raiz.addEventListener('focusin', parar)
+      raiz.addEventListener('focusout', seguir)
+    }
+  }
+</script>

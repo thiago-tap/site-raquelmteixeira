@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro'
+import { artigos } from '../../data/artigos'
+import { buscarVitrine, linkWhatsapp, marcaDoSite } from '../../lib/vitrine'
+
+const dados = await buscarVitrine()
+const marca = marcaDoSite(dados)
+const whatsapp = linkWhatsapp(dados)
+---
+
+<Base
+  titulo={`Conteúdo — ${marca}`}
+  descricao="Artigos sobre TEA, LGPD, execução penal e usucapião familiar."
+  dados={dados}
+  whatsapp={whatsapp}
+  canonicalPath="/conteudo/"
+>
+  <section class="secao">
+    <div class="envoltorio">
+      <header class="secao__cabeca">
+        <p class="secao__olho">Conteúdo</p>
+        <h1 class="secao__titulo">Saiba mais sobre seus direitos em conteúdo</h1>
+      </header>
+      <div class="grade-artigos">
+        {
+          artigos.map((artigo) => (
+            <article class="card-artigo">
+              <a href={`/conteudo/${artigo.id}/`}>
+                <img src={artigo.capa} alt={artigo.capaAlt} width="640" height="360" loading="lazy" decoding="async" />
+                <p class="card-artigo__meta">
+                  <span>Conteúdo</span>
+                  <time datetime={artigo.dataIso}>{artigo.data}</time>
+                  <span>{artigo.autor}</span>
+                </p>
+                <h2>{artigo.titulo}</h2>
+                <span class="card-area__link">Leia mais</span>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

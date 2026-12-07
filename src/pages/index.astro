@@ -1,39 +1,16 @@
 ---
 import Base from '../layouts/Base.astro'
-import CarrosselDepoimentos from '../components/CarrosselDepoimentos.astro'
+import CarrosselArtigos from '../components/CarrosselArtigos.astro'
 import FormularioContato from '../components/FormularioContato.astro'
-import {
-  areasParaHome,
-  buscarVitrine,
-  linkWhatsapp,
-  marcaDoSite,
-  urlRetratoSobre,
-} from '../lib/vitrine'
+import { artigos } from '../data/artigos'
+import { comoFunciona, diferenciais, fotoHero, hero, parceria, quemSou, selos } from '../data/legado'
+import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
 const whatsapp = linkWhatsapp(dados)
 const areas = areasParaHome(dados)
-const especialidade =
-  dados.inicio?.especialidade?.trim() ||
-  dados.identidade?.especialidade?.trim() ||
-  'Advogado'
-const frase =
-  dados.inicio?.frase?.trim() ||
-  dados.identidade?.frase?.trim() ||
-  'Atendimento claro em cada etapa do seu caso.'
-const diferenciais = [...(dados.diferenciais || [])].sort((a, b) => a.ordem - b.ordem)
-const processo = [...(dados.comoFunciona || [])].sort((a, b) => a.ordem - b.ordem)
-const depoimentos = [...(dados.depoimentos || [])].sort(
-  (a, b) => (a.ordem ?? 0) - (b.ordem ?? 0),
-)
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
-const sobreTitulo = dados.sobre?.titulo?.trim() || 'Quem sou'
-const sobreTexto =
-  dados.sobre?.apresentacao?.trim() ||
-  dados.sobre?.resumo?.trim() ||
-  'Atendimento personalizado com clareza de documentos e prazos.'
-const retratoPainel = urlRetratoSobre(dados)
 ---
 
 <Base
@@ -43,53 +20,58 @@ const retratoPainel = urlRetratoSobre(dados)
   whatsapp={whatsapp}
   canonicalPath="/"
 >
-  <section class="hero" data-hero>
+  <section class="hero hero--foto" data-hero>
     <div class="hero__media" aria-hidden="true">
       <img
-        class="hero__foto hero__foto--logo"
-        src="https://raquelmteixeira.adv.br/wp-content/uploads/2024/05/cropped-1-1024x210.png"
+        class="hero__foto"
+        src={fotoHero}
         alt=""
-        width="1024"
-        height="210"
+        width="1600"
+        height="900"
         fetchpriority="high"
       />
     </div>
     <div class="envoltorio hero__grade">
       <div class="hero__conteudo">
-        <p class="hero__especialidade">{especialidade}</p>
-        <h1 class="hero__titulo">
-          Precisa de advogada em TEA e PCD, trânsito, dados, penal, consumidor ou família?
-        </h1>
-        <p class="hero__frase">{frase}</p>
-        <div class="hero__acoes">
-          {
-            whatsapp && (
+        <p class="hero__especialidade">OAB/DF 27.389 · Brasília</p>
+        <h1 class="hero__titulo">{hero.titulo}</h1>
+        <p class="hero__frase">{hero.subtitulo}</p>
+        {hero.paragrafos.map((p) => <p class="hero__frase">{p}</p>)}
+        {
+          whatsapp && (
+            <div class="hero__acoes">
               <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-                Falar no WhatsApp
+                <span class="btn__olho">{hero.ctaApoio}</span>
+                {hero.ctaTitulo}
+                <span class="btn__miudo">{hero.ctaBotao}</span>
               </a>
-            )
-          }
-          <a class="btn btn--linha" href="#areas">Ver áreas</a>
-        </div>
+            </div>
+          )
+        }
       </div>
     </div>
   </section>
 
   <section class="secao" id="areas">
     <div class="envoltorio">
-      <header class="secao__cabeca revelar">
-        <p class="secao__olho">Áreas de atuação</p>
-        <h2 class="secao__titulo">Onde posso ajudar</h2>
-        <p class="secao__apoio">
-          Resumos objetivos na home — cada área tem uma página com o detalhe do atendimento.
-        </p>
+      <header class="secao__cabeca">
+        <p class="secao__olho">Serviços</p>
+        <h2 class="secao__titulo">Área de atuação</h2>
       </header>
       <div class="grade-areas">
         {
           areas.map((area) => (
-            <a class="card-area revelar" href={area.rota}>
+            <a class="card-area" href={area.rota}>
               <h3 class="card-area__nome">{area.nome}</h3>
-              <p class="card-area__resumo">{area.resumo}</p>
+              {
+                area.paragrafos?.length ? (
+                  area.paragrafos.map((p) => <p class="card-area__resumo">{p}</p>)
+                ) : (
+                  <ul class="lista-area">
+                    {area.resolve.map((item) => <li>{item}</li>)}
+                  </ul>
+                )
+              }
               <span class="card-area__link">
                 Conhecer esta área <span aria-hidden="true">→</span>
               </span>
@@ -100,109 +82,113 @@ const retratoPainel = urlRetratoSobre(dados)
     </div>
   </section>
 
-  <section class="secao secao--superficie" id="como-atende">
-    <div class="envoltorio">
-      <header class="secao__cabeca revelar">
-        <p class="secao__olho">Como atende</p>
-        <h2 class="secao__titulo">Atendimento pensado para o seu caso</h2>
-        <p class="secao__apoio">
-          Clareza de etapas, carteira limitada e acompanhamento digital.
-        </p>
-      </header>
-      <div class={`grade-passos ${diferenciais.length === 3 ? 'grade-passos--3' : ''}`}>
-        {
-          diferenciais.map((item, i) => (
-            <article class="passo revelar">
-              <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
-              <h3 class="passo__titulo">{item.titulo}</h3>
-              <p class="passo__texto">{item.texto}</p>
-            </article>
-          ))
-        }
-      </div>
+  <section class="secao secao--superficie" id="selos">
+    <div class="envoltorio grade-selos">
       {
-        processo.length > 0 && (
-          <>
-            <header class="secao__cabeca revelar" style="margin-top:3rem">
-              <p class="secao__olho">Processo</p>
-              <h3 class="secao__titulo" style="font-size:clamp(1.6rem,3vw,2rem)">
-                Do primeiro contato ao acompanhamento
-              </h3>
-            </header>
-            <div class="grade-passos grade-passos--3">
-              {processo.map((item, i) => (
-                <article class="passo revelar">
-                  <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
-                  <h3 class="passo__titulo">{item.titulo}</h3>
-                  <p class="passo__texto">{item.texto}</p>
-                </article>
-              ))}
-            </div>
-          </>
-        )
+        selos.map((selo) => (
+          <p class="selo">
+            {selo.linha}
+            <strong>{selo.forte}</strong>
+          </p>
+        ))
       }
     </div>
   </section>
 
   <section class="secao secao--marrom" id="sobre">
-    <div class="envoltorio sobre-grade">
+    <div class="envoltorio sobre-texto">
+      <header class="secao__cabeca">
+        <p class="secao__olho">Quem sou</p>
+        <h2 class="secao__titulo">{quemSou.titulo}</h2>
+        <p class="secao__apoio">{quemSou.nome}</p>
+      </header>
+      {quemSou.paragrafos.map((p) => <p>{p}</p>)}
       {
-        retratoPainel && (
-          <img
-            class="sobre-retrato revelar"
-            src={retratoPainel}
-            alt={`Retrato de ${marca}`}
-            width="720"
-            height="900"
-            loading="lazy"
-            decoding="async"
-          />
+        whatsapp && (
+          <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            Conversar sobre o seu caso
+          </a>
         )
       }
-      <div class="sobre-texto revelar">
-        <header class="secao__cabeca" style="margin-bottom:0.35rem">
-          <p class="secao__olho">Sobre</p>
-          <h2 class="secao__titulo">{sobreTitulo}</h2>
-        </header>
-        <p>{sobreTexto}</p>
+    </div>
+  </section>
+
+  <section class="secao" id="como-funciona">
+    <div class="envoltorio">
+      <header class="secao__cabeca">
+        <p class="secao__olho">Atendimento</p>
+        <h2 class="secao__titulo">{comoFunciona.titulo}</h2>
+        <p class="secao__apoio">{comoFunciona.intro}</p>
+      </header>
+      <ol class="circulos">
         {
-          whatsapp && (
-            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-              Conversar sobre o seu caso
-            </a>
-          )
+          comoFunciona.passos.map((passo, i) => (
+            <li>
+              <span class="circulo">{i + 1}</span>
+              <h3>{passo.titulo}</h3>
+              {passo.texto ? <p>{passo.texto}</p> : null}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="secao secao--superficie" id="diferenciais">
+    <div class="envoltorio">
+      <header class="secao__cabeca">
+        <p class="secao__olho">Escritório</p>
+        <h2 class="secao__titulo">Nossos diferenciais</h2>
+      </header>
+      <div class="grade-texto">
+        {
+          diferenciais.map((item) => (
+            <article>
+              <h3>{item.titulo}</h3>
+              <p>{item.texto}</p>
+            </article>
+          ))
         }
       </div>
     </div>
   </section>
 
-  {
-    depoimentos.length > 0 && (
-      <section class="secao" id="depoimentos">
-        <div class="envoltorio">
-          <header class="secao__cabeca revelar">
-            <p class="secao__olho">Depoimentos</p>
-            <h2 class="secao__titulo">Quem foi atendido recomenda</h2>
-            <p class="secao__apoio">Relatos de quem confiou o caso ao escritório.</p>
-          </header>
-          <div class="revelar">
-            <CarrosselDepoimentos depoimentos={depoimentos} />
-          </div>
-        </div>
-      </section>
-    )
-  }
+  <section class="secao" id="parcerias">
+    <div class="envoltorio">
+      <header class="secao__cabeca">
+        <p class="secao__olho">Escritório</p>
+        <h2 class="secao__titulo">{parceria.titulo}</h2>
+      </header>
+      <article class="card-parceria">
+        <h3>{parceria.nome}</h3>
+        <p>{parceria.oab}</p>
+        <p>{parceria.texto}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="secao secao--superficie" id="conteudo">
+    <div class="envoltorio">
+      <header class="secao__cabeca">
+        <p class="secao__olho">Artigos</p>
+        <h2 class="secao__titulo">Saiba mais sobre seus direitos em conteúdo</h2>
+      </header>
+      <CarrosselArtigos artigos={artigos} />
+      <p class="secao__apoio">
+        <a href="/conteudo/">Veja mais</a>
+      </p>
+    </div>
+  </section>
 
   {
     faq.length > 0 && (
-      <section class="secao secao--superficie" id="faq">
+      <section class="secao" id="faq">
         <div class="envoltorio faq-grade">
-          <header class="secao__cabeca revelar">
+          <header class="secao__cabeca">
             <p class="secao__olho">FAQ</p>
             <h2 class="secao__titulo">Perguntas frequentes</h2>
-            <p class="secao__apoio">Respostas objetivas antes do primeiro contato.</p>
           </header>
-          <div class="faq revelar">
+          <div class="faq">
             {faq.map((item) => (
               <details>
                 <summary>{item.pergunta}</summary>
@@ -215,22 +201,22 @@ const retratoPainel = urlRetratoSobre(dados)
     )
   }
 
-  <section class="secao" id="contato" data-contato>
+  <section class="secao secao--superficie" id="contato" data-contato>
     <div class="envoltorio contato-grade">
-      <header class="secao__cabeca revelar" style="margin-bottom:0">
+      <header class="secao__cabeca" style="margin-bottom:0">
         <p class="secao__olho">Contato</p>
-        <h2 class="secao__titulo">Fale sobre o seu caso</h2>
-        <p class="secao__apoio">Você continua a conversa no WhatsApp.</p>
+        <h2 class="secao__titulo">Entre em contato agora mesmo!</h2>
         {
           dados.contato?.whatsapp?.exibicao && whatsapp && (
             <p class="secao__apoio">
-              Ou chame direto:{' '}
+              Telefone:{' '}
               <a href={whatsapp} target="_blank" rel="noopener noreferrer">
                 {dados.contato.whatsapp.exibicao}
               </a>
             </p>
           )
         }
+        {dados.contato?.email && <p class="secao__apoio">{dados.contato.email}</p>}
       </header>
       <FormularioContato
         numeroWhatsapp={dados.contato?.whatsapp?.numero}
