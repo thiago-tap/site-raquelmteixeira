@@ -1,0 +1,98 @@
+---
+type AreaOpcao = { id: string; nome: string }
+
+type Props = {
+  numeroWhatsapp?: string | null
+  areas?: AreaOpcao[]
+  abertura?: string
+}
+
+const {
+  numeroWhatsapp = '',
+  areas = [],
+  abertura = 'Olá, Dra. Raquel! Vi o site e gostaria de conversar sobre o meu caso.',
+} = Astro.props
+
+const numero = String(numeroWhatsapp || '').replace(/\D/g, '')
+const lista = [...areas].filter((a) => a.nome?.trim())
+---
+
+{
+  numero ? (
+    <form
+      class="form-contato revelar"
+      data-form-whatsapp
+      data-numero={numero}
+      data-abertura={abertura}
+      novalidate
+    >
+      <div class="form-contato__campo">
+        <label for="nome">Seu nome</label>
+        <input id="nome" name="nome" type="text" required autocomplete="name" placeholder="Como podemos te chamar" />
+      </div>
+
+      <div class="form-contato__campo">
+        <label for="area">Área de interesse</label>
+        <select id="area" name="area">
+          <option value="">Ainda não sei</option>
+          {lista.map((area) => (
+            <option value={area.nome}>{area.nome}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="form-contato__campo">
+        <label for="mensagem">Resumo do caso</label>
+        <textarea
+          id="mensagem"
+          name="mensagem"
+          rows="4"
+          placeholder="Conte brevemente o que precisa resolver"
+        ></textarea>
+      </div>
+
+      <p class="form-contato__erro" role="alert" data-erro hidden>
+        Informe seu nome para continuar.
+      </p>
+
+      <button type="submit" class="btn">Enviar pelo WhatsApp</button>
+    </form>
+  ) : (
+    <p class="secao__apoio">Configure o WhatsApp no painel para liberar o formulário.</p>
+  )
+}
+
+<script>
+  const formulario = document.querySelector<HTMLFormElement>('[data-form-whatsapp]')
+  const erro = document.querySelector<HTMLElement>('[data-erro]')
+
+  formulario?.addEventListener('submit', (evento) => {
+    evento.preventDefault()
+    const dados = new FormData(formulario)
+    const valor = (campo: string) => String(dados.get(campo) ?? '').trim()
+
+    if (!valor('nome')) {
+      erro?.removeAttribute('hidden')
+      formulario.querySelector<HTMLInputElement>('#nome')?.focus()
+      return
+    }
+    erro?.setAttribute('hidden', '')
+
+    const detalhes: [string, string][] = [
+      ['Nome', valor('nome')],
+      ['Área', valor('area')],
+    ]
+
+    const texto = [
+      formulario.dataset.abertura ?? '',
+      '',
+      ...detalhes.filter(([, conteudo]) => conteudo).map(([rotulo, conteudo]) => `*${rotulo}:* ${conteudo}`),
+      ...(valor('mensagem') ? ['', valor('mensagem')] : []),
+    ].join('\n')
+
+    const url = `https://wa.me/${formulario.dataset.numero}?text=${encodeURIComponent(texto)}`
+    const janela = window.open(url, '_blank')
+    if (janela) janela.opener = null
+    else location.href = url
+  })
+</script>

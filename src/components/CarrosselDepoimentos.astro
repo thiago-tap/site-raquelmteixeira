@@ -1,0 +1,154 @@
+---
+type Depoimento = {
+  texto: string
+  casal: string
+  local?: string | null
+}
+
+type Props = {
+  depoimentos: Depoimento[]
+}
+
+const { depoimentos } = Astro.props
+const porDesktop = 3
+const paginasDesktop: Depoimento[][] = []
+for (let i = 0; i < depoimentos.length; i += porDesktop) {
+  paginasDesktop.push(depoimentos.slice(i, i + porDesktop))
+}
+const totalPaginasDesktop = Math.max(1, paginasDesktop.length)
+const precisaControles = depoimentos.length > 1
+---
+
+{
+  depoimentos.length > 0 && (
+    <div
+      class="carrossel-depo"
+      data-carrossel-depo
+      data-total={depoimentos.length}
+      data-por-desktop={porDesktop}
+      data-paginas-desktop={totalPaginasDesktop}
+    >
+      {/* Desktop: páginas de 3 */}
+      <div class="carrossel-depo__viewport carrossel-depo__viewport--desktop">
+        <div class="carrossel-depo__trilho" data-carrossel-trilho-desktop>
+          {paginasDesktop.map((grupo) => (
+            <div class="carrossel-depo__pagina">
+              {grupo.map((dep) => (
+                <blockquote class="depoimento">
+                  <p class="depoimento__texto">“{dep.texto}”</p>
+                  <p class="depoimento__meta">
+                    — {dep.casal}
+                    {dep.local ? ` · ${dep.local}` : ''}
+                  </p>
+                </blockquote>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Mobile: 1 por vez */}
+      <div class="carrossel-depo__viewport carrossel-depo__viewport--mobile">
+        <div class="carrossel-depo__trilho" data-carrossel-trilho-mobile>
+          {depoimentos.map((dep) => (
+            <div class="carrossel-depo__pagina carrossel-depo__pagina--um">
+              <blockquote class="depoimento">
+                <p class="depoimento__texto">“{dep.texto}”</p>
+                <p class="depoimento__meta">
+                  — {dep.casal}
+                  {dep.local ? ` · ${dep.local}` : ''}
+                </p>
+              </blockquote>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {precisaControles && (
+        <div class="carrossel-depo__controles">
+          <button
+            type="button"
+            class="carrossel-depo__botao"
+            data-carrossel-prev
+            aria-label="Depoimentos anteriores"
+          >
+            ←
+          </button>
+          <div class="carrossel-depo__dots" data-carrossel-dots></div>
+          <button
+            type="button"
+            class="carrossel-depo__botao"
+            data-carrossel-next
+            aria-label="Próximos depoimentos"
+          >
+            →
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-carrossel-depo]')
+  if (root) {
+    const trilhoDesktop = root.querySelector<HTMLElement>('[data-carrossel-trilho-desktop]')
+    const trilhoMobile = root.querySelector<HTMLElement>('[data-carrossel-trilho-mobile]')
+    const prev = root.querySelector<HTMLButtonElement>('[data-carrossel-prev]')
+    const next = root.querySelector<HTMLButtonElement>('[data-carrossel-next]')
+    const dotsBox = root.querySelector<HTMLElement>('[data-carrossel-dots]')
+    const total = Number(root.dataset.total || 0)
+    const porDesktop = Number(root.dataset.porDesktop || 3)
+    const paginasDesktop = Number(root.dataset.paginasDesktop || 1)
+    let pagina = 0
+
+    const ehDesktop = () => window.matchMedia('(width >= 48rem)').matches
+    const totalPaginas = () => (ehDesktop() ? paginasDesktop : Math.max(1, total))
+    const trilhoAtivo = () => (ehDesktop() ? trilhoDesktop : trilhoMobile)
+
+    const renderDots = () => {
+      if (!dotsBox) return
+      const n = totalPaginas()
+      dotsBox.replaceChildren()
+      for (let i = 0; i < n; i++) {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = 'carrossel-depo__dot'
+        b.setAttribute('aria-label', `Ir para o grupo ${i + 1} de ${n}`)
+        if (i === pagina) b.setAttribute('data-ativo', '')
+        b.addEventListener('click', () => {
+          pagina = i
+          atualizar()
+        })
+        dotsBox.appendChild(b)
+      }
+    }
+
+    const atualizar = () => {
+      const n = totalPaginas()
+      if (pagina > n - 1) pagina = n - 1
+      if (pagina < 0) pagina = 0
+      const trilho = trilhoAtivo()
+      if (trilho) trilho.style.translate = `-${pagina * 100}% 0`
+      if (trilhoDesktop && trilhoDesktop !== trilho) trilhoDesktop.style.translate = '0 0'
+      if (trilhoMobile && trilhoMobile !== trilho) trilhoMobile.style.translate = '0 0'
+      renderDots()
+      if (prev) prev.disabled = pagina === 0 || n <= 1
+      if (next) next.disabled = pagina >= n - 1 || n <= 1
+    }
+
+    prev?.addEventListener('click', () => {
+      pagina -= 1
+      atualizar()
+    })
+    next?.addEventListener('click', () => {
+      pagina += 1
+      atualizar()
+    })
+    window.addEventListener('resize', () => {
+      pagina = 0
+      atualizar()
+    })
+    atualizar()
+  }
+</script>

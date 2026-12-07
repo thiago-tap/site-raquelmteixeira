@@ -1,0 +1,124 @@
+---
+/**
+ * Aviso LGPD de cookies — só aparece se houver GA/GTM na vitrine.
+ * Reabrir: qualquer elemento com data-reabrir-consentimento.
+ */
+type Props = {
+  gaId?: string
+  gtmId?: string
+}
+
+const { gaId: gaBruto = '', gtmId: gtmBruto = '' } = Astro.props
+const gaId = /^G-[A-Z0-9]+$/.test(gaBruto) ? gaBruto : ''
+const gtmId = /^GTM-[A-Z0-9]+$/.test(gtmBruto) ? gtmBruto : ''
+const ativo = Boolean(gaId || gtmId)
+---
+
+{
+  ativo ? (
+    <div
+      class="consentimento"
+      role="dialog"
+      aria-labelledby="consentimento-titulo"
+      aria-describedby="consentimento-texto"
+      data-consentimento
+      hidden
+    >
+      <p id="consentimento-titulo" class="consentimento__rotulo">Privacidade</p>
+      <p id="consentimento-texto" class="consentimento__texto">
+        Usamos cookies de análise do Google para entender como o site é visitado. Eles só são ativados se você
+        aceitar.{' '}
+        <a href="/privacidade/">Política de privacidade</a>
+      </p>
+      <div class="consentimento__acoes">
+        <button type="button" class="btn" data-consentir="aceito">
+          Aceitar
+        </button>
+        <button type="button" class="btn btn--linha-claro" data-consentir="recusado">
+          Recusar
+        </button>
+      </div>
+    </div>
+  ) : null
+}
+
+{
+  ativo ? (
+    <script>
+      const CHAVE = 'raquel-consentimento-analytics'
+      const aviso = document.querySelector<HTMLElement>('[data-consentimento]')
+      if (aviso) {
+        window.dataLayer = window.dataLayer ?? []
+        window.gtag =
+          window.gtag ??
+          function gtag() {
+            window.dataLayer!.push(arguments)
+          }
+
+        function conceder() {
+          window.gtag!('consent', 'update', { analytics_storage: 'granted' })
+          window.__carregarTagsGoogle?.()
+          // Pageview após aceite (config do GA ou dataLayer do GTM).
+          window.gtag!('event', 'page_view', {
+            page_title: document.title,
+            page_location: location.href,
+            page_path: location.pathname,
+          })
+        }
+
+        function aplicar(valor: 'aceito' | 'recusado' | null, { persistir }: { persistir: boolean }) {
+          if (persistir) {
+            try {
+              if (valor) localStorage.setItem(CHAVE, valor)
+              else localStorage.removeItem(CHAVE)
+            } catch {
+              /* ignore */
+            }
+          }
+          if (valor === 'aceito') {
+            aviso.hidden = true
+            conceder()
+          } else if (valor === 'recusado') {
+            aviso.hidden = true
+            window.gtag!('consent', 'update', { analytics_storage: 'denied' })
+          } else {
+            aviso.hidden = false
+            window.gtag!('consent', 'update', { analytics_storage: 'denied' })
+          }
+        }
+
+        aviso.querySelectorAll<HTMLButtonElement>('[data-consentir]').forEach((botao) => {
+          botao.addEventListener('click', () => {
+            const valor = botao.dataset.consentir
+            if (valor === 'aceito' || valor === 'recusado') aplicar(valor, { persistir: true })
+          })
+        })
+
+        document.querySelectorAll('[data-reabrir-consentimento]').forEach((el) => {
+          el.addEventListener('click', (evento) => {
+            evento.preventDefault()
+            aplicar(null, { persistir: true })
+            aviso.querySelector<HTMLButtonElement>('[data-consentir]')?.focus()
+          })
+        })
+
+        window.addEventListener('storage', (ev) => {
+          if (ev.key !== CHAVE) return
+          if (ev.newValue === 'aceito') aplicar('aceito', { persistir: false })
+          else if (ev.newValue === 'recusado') aplicar('recusado', { persistir: false })
+          else aplicar(null, { persistir: false })
+        })
+
+        let salvo: string | null = null
+        try {
+          salvo = localStorage.getItem(CHAVE)
+        } catch {
+          salvo = null
+        }
+        if (salvo === 'aceito') aplicar('aceito', { persistir: false })
+        else if (salvo === 'recusado') aplicar('recusado', { persistir: false })
+        else aplicar(null, { persistir: false })
+      }
+    </script>
+  ) : null
+}

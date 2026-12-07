@@ -1,0 +1,88 @@
+---
+/**
+ * GA4 / GTM com Consent Mode.
+ * Rede só sobe após aceite (LGPD). Se GTM e GA4 estiverem ambos preenchidos,
+ * usa só o GTM para evitar pageview duplicado.
+ */
+type Props = {
+  onde: 'head' | 'body'
+  gaId?: string
+  gtmId?: string
+}
+
+const { onde, gaId: gaBruto = '', gtmId: gtmBruto = '' } = Astro.props
+const gtmId = /^GTM-[A-Z0-9]+$/.test(gtmBruto) ? gtmBruto : ''
+const gaIdBruto = /^G-[A-Z0-9]+$/.test(gaBruto) ? gaBruto : ''
+/** Com GTM ativo, o container cuida do GA4 — evita contagem dupla. */
+const gaId = gtmId ? '' : gaIdBruto
+const ativo = Boolean(gaId || gtmId)
+const chave = JSON.stringify('raquel-consentimento-analytics')
+const gaJson = JSON.stringify(gaId)
+const gtmJson = JSON.stringify(gtmId)
+---
+
+{
+  ativo && onde === 'head' ? (
+    <>
+      <script
+        is:inline
+        data-cfasync="false"
+        set:html={`
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:2000});
+        try{if(localStorage.getItem(${chave})==='aceito'){gtag('consent','update',{analytics_storage:'granted'});}}catch(e){}
+      `}
+      />
+      <script
+        is:inline
+        data-cfasync="false"
+        set:html={`
+        (function(gaId,gtmId,chave){
+          function instalado(){ return !!window.__tagsGoogleCarregadas; }
+          function instalar(){
+            if(instalado()) return;
+            var aceite=false;
+            try{aceite=localStorage.getItem(chave)==='aceito';}catch(e){}
+            if(!aceite) return;
+            window.__tagsGoogleCarregadas=true;
+            if(gtmId){
+              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+                var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+                j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+                j.setAttribute('data-cfasync','false');
+                f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer',gtmId);
+            }
+            if(gaId){
+              var s=document.createElement('script');
+              s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+gaId;
+              s.setAttribute('data-cfasync','false');
+              s.onload=function(){gtag('js',new Date());gtag('config',gaId);};
+              document.head.appendChild(s);
+            }
+          }
+          window.__carregarTagsGoogle=instalar;
+          function agendar(){
+            if('requestIdleCallback' in window) requestIdleCallback(instalar,{timeout:2500});
+            else setTimeout(instalar,1);
+          }
+          if(document.readyState==='complete') agendar();
+          else window.addEventListener('load',agendar,{once:true});
+          window.addEventListener('storage',function(ev){
+            if(ev.key!==chave) return;
+            if(ev.newValue==='aceito'){
+              gtag('consent','update',{analytics_storage:'granted'});
+              instalar();
+            } else {
+              gtag('consent','update',{analytics_storage:'denied'});
+            }
+          });
+        })(${gaJson},${gtmJson},${chave});
+      `}
+      />
+    </>
+  ) : null
+}
+
+{/* body: sem noscript GTM — sem JS não dá para checar consentimento (LGPD). */}
