@@ -110,10 +110,11 @@ const artigos = juntarArtigos(dados.blog, marca)
       </div>
       {
         whatsapp && (
-          <div class="cartao-cta">
+          <div class="convite">
+            <p class="convite__traco" aria-hidden="true"></p>
             <h2>{hero.ctaTitulo}</h2>
             <p>{hero.ctaApoio}</p>
-            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <a class="convite__link" href={whatsapp} target="_blank" rel="noopener noreferrer">
               {hero.ctaBotao}
             </a>
           </div>
@@ -186,7 +187,7 @@ const artigos = juntarArtigos(dados.blog, marca)
         <p class="secao__olho">Artigos</p>
         <h2 class="secao__titulo">Saiba mais sobre seus direitos em conteúdo</h2>
       </header>
-      <CarrosselArtigos artigos={artigos} />
+      <CarrosselArtigos artigos={artigos.slice(0, 3)} />
       <p class="secao__apoio">
         <a href="/conteudo/">Veja mais</a>
       </p>

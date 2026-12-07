@@ -89,4 +89,5 @@ export const linkedin = {
   url: 'https://www.linkedin.com/in/raquel-moreira-teixeira-69a9a353/',
 }
 
-export const fotoHero = 'https://raquelmteixeira.adv.br/wp-content/uploads/2024/06/3-1.jpg'
+/** Salão de mármore, Charlotte May / Pexels, licença livre. */
+export const fotoHero = '/hero.jpg'

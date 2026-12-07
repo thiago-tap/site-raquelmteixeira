@@ -1711,24 +1711,28 @@ body {
   min-height: min(88vh, 46rem);
 }
 
+.hero--foto .hero__foto {
+  object-position: center 32%;
+}
+
 .hero--foto .hero__media::after {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--marrom) 74%, transparent),
-    color-mix(in srgb, var(--marrom) 86%, transparent)
+    color-mix(in srgb, var(--marrom) 46%, transparent),
+    color-mix(in srgb, var(--marrom) 68%, transparent) 42%,
+    color-mix(in srgb, var(--marrom) 74%, transparent)
   );
 }
 
 @media (width >= 52rem) {
   .hero--foto .hero__media::after {
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--marrom) 28%, transparent), color-mix(in srgb, var(--marrom) 55%, transparent)),
-      linear-gradient(
-        100deg,
-        color-mix(in srgb, var(--marrom) 90%, transparent) 0%,
-        color-mix(in srgb, var(--marrom) 58%, transparent) 42%,
-        color-mix(in srgb, var(--marrom) 16%, transparent) 100%
-      );
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--marrom) 78%, transparent) 0%,
+      color-mix(in srgb, var(--marrom) 46%, transparent) 34%,
+      color-mix(in srgb, var(--marrom) 12%, transparent) 62%,
+      transparent 100%
+    );
   }
 }
 
@@ -1903,25 +1907,102 @@ body {
   letter-spacing: -0.02em;
 }
 
-.cartao-cta {
-  margin-top: 3.25rem;
-  padding: 2.8rem 1.5rem;
-  background: transparent;
-  color: var(--marrom);
-  border: 1px solid color-mix(in srgb, var(--ouro) 80%, var(--marrom));
-  outline: 1px solid color-mix(in srgb, var(--ouro) 45%, transparent);
-  outline-offset: 0.45rem;
+.selo {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ouro-texto);
 }
 
-.cartao-cta h2,
-.cartao-cta p {
-  color: var(--marrom);
-}
-
-.cartao-cta h2 {
+.selo strong {
+  margin-top: 0.55rem;
+  font-style: italic;
   font-weight: 500;
-  font-size: clamp(2.1rem, 4vw, 2.8rem);
-  max-width: 14em;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.015em;
+  text-transform: none;
+  color: var(--marrom);
+}
+
+.convite {
+  margin: 3.5rem auto 0.25rem;
+  max-width: 28rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.convite__traco {
+  width: 2.25rem;
+  height: 1px;
+  margin: 0 0 0.35rem;
+  background: var(--ouro);
+}
+
+.convite h2 {
+  margin: 0;
+  max-width: 12em;
+  font-family: var(--fonte-titulo);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(2.15rem, 4vw, 2.85rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--marrom);
+}
+
+.convite p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 1rem;
+}
+
+.convite__link {
+  margin-top: 0.45rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--ouro);
+  color: var(--marrom);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.convite__link:hover {
+  color: var(--ouro-texto);
+}
+
+.grade-artigos {
+  grid-template-columns: minmax(0, 22rem);
+  justify-content: start;
+  gap: 2rem 1.5rem;
+}
+
+@media (width >= 40rem) {
+  .grade-artigos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .grade-artigos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card-artigo img {
+  height: 10.5rem;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+
+.card-artigo h2,
+.card-artigo h3 {
+  font-size: 1.28rem;
+  line-height: 1.2;
 }
 
 .circulo {
