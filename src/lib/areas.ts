@@ -103,8 +103,8 @@ export const areas: AreaDef[] = [
       'Educação',
       'Atendimento prioritário',
       'Passe livre',
-      'CIPTEA',
-      'Vaga prioritária',
+      'Carteira de Identificação (CIPTEA)',
+      'Vaga prioritária em estacionamentos',
       'Dentre outros',
     ],
     etapas: [

@@ -103,7 +103,7 @@ const processo = area.etapas
       </header>
       <div class="outras-areas revelar">
         {outras.map((a) => (
-          <a class="link-texto" href={a.rota}>
+          <a class="link-texto" href={a.temPagina ? a.rota : '/#contato'}>
             {a.nome}
             <span aria-hidden="true">→</span>
           </a>

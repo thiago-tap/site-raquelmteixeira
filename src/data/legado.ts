@@ -46,7 +46,8 @@ export const comoFunciona = {
   passos: [
     {
       titulo: 'Análise do Caso',
-      texto: 'Cada caso começa com uma avaliação minuciosa para entender todos os aspectos relevantes.',
+      texto:
+        'O primeiro contato é por WhatsApp, com reunião e análise de documentos. Cada caso começa com uma avaliação minuciosa para entender todos os aspectos relevantes.',
     },
     {
       titulo: 'Plano de Ação Personalizado',

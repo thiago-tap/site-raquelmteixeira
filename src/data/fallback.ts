@@ -16,7 +16,7 @@ export const fallback: Vitrine = {
     uf: 'DF',
     descricao:
       'Raquel Moreira Teixeira, OAB/DF 27.389. Família, trânsito, TEA e PCD e consumidor. Atendimento somente online. Fale no WhatsApp.',
-    tituloSeo: 'Raquel Moreira Teixeira | Advogada em Brasília',
+    tituloSeo: 'Raquel Moreira Teixeira | Família, trânsito, TEA e PCD',
   },
   analytics: { gaId: '', gtmId: 'GTM-WN3MJJZC' },
   inicio: {
@@ -100,7 +100,7 @@ export const fallback: Vitrine = {
       id: 'tea',
       pergunta: 'Quais direitos de TEA e PCD você acompanha?',
       resposta:
-        'Saúde, educação, atendimento prioritário, passe livre, CIPTEA, vaga prioritária e outros direitos previstos em lei. O caso concreto define o pedido.',
+        'Saúde, educação, atendimento prioritário, passe livre, Carteira de Identificação (CIPTEA), vaga prioritária em estacionamentos e outros direitos previstos em lei. O caso concreto define o pedido.',
       ordem: 2,
     },
     {
