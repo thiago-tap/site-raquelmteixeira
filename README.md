@@ -1,14 +1,20 @@
 # site-raquelmteixeira
 
-Site da advogada **Raquel Moreira Teixeira** na plataforma Estúdio Sites (origem Git).
+Site da advogada **Raquel Moreira Teixeira** (Estúdio Sites, origem Git).
 
 | | |
 | --- | --- |
-| Site no ar hoje | https://raquelmteixeira.adv.br/ (WordPress na Hostinger) |
-| Slug no painel | `raquelmteixeira` |
-| Worker previsto | `site-raquelmteixeira` |
-| Domínio | continua no WordPress até a Raquel autorizar a troca |
+| Site no ar hoje | https://raquelmteixeira.adv.br/ (WordPress — permanece até o cutover) |
+| Slug | `raquelmteixeira` |
+| Worker | `site-raquelmteixeira` |
+| Vitrine | `GET /api/site-vitrine/raquelmteixeira` (fallback local enquanto o tenant não existe) |
 
-O repositório está criado para hospedar o site novo (Astro + Cloudflare Workers). O layout ainda não foi publicado: o próximo passo é o briefing com a Raquel.
+Prévia pelo workflow `publicar-site-git.yml` do monorepo:
 
-Ficha e briefing ficam no monorepo `plataforma-fotografos`, em `docs/clientes/raquel-mteixeira.md` e `docs/clientes/raquel-mteixeira-briefing.md`.
+```bash
+gh workflow run publicar-site-git.yml \
+  -f tenant=raquelmteixeira \
+  -f repoUrl=https://github.com/thiago-tap/site-raquelmteixeira
+```
+
+O endereço `raquelmteixeira.estudiosites.com.br` só nasce depois que o cliente existir no painel e a publicação avisar o retorno.
