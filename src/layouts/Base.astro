@@ -1,0 +1,119 @@
+---
+/* Só latin: pt-BR (ã/ç/á) cabe em Latin-1; latin-ext sem unicode-range compete e pode sumir ASCII. */
+import '@fontsource/eb-garamond/latin-600.css'
+import '@fontsource/source-sans-3/latin-400.css'
+import '@fontsource/source-sans-3/latin-600.css'
+import '../styles/global.css'
+import Consentimento from '../components/Consentimento.astro'
+import Flutuantes from '../components/Flutuantes.astro'
+import Nav from '../components/Nav.astro'
+import Rodape from '../components/Rodape.astro'
+import TagsGoogle from '../components/TagsGoogle.astro'
+import type { Vitrine } from '../lib/vitrine'
+import { marcaDoSite } from '../lib/vitrine'
+
+type Props = {
+  titulo: string
+  descricao?: string
+  dados: Vitrine
+  whatsapp: string | null
+  canonicalPath?: string
+}
+
+const { titulo, descricao, dados, whatsapp, canonicalPath = '/' } = Astro.props
+const marca = marcaDoSite(dados)
+const desc = descricao || dados.identidade?.descricao || titulo
+const tituloCompleto = titulo.includes(marca) ? titulo : `${titulo} | ${marca}`
+const siteUrl = dados.tenant?.url?.replace(/\/+$/, '') || ''
+const canonical = siteUrl ? `${siteUrl}${canonicalPath}` : undefined
+/** Preferir identidade do painel; inicio.frase costuma vir do fallback da vitrine. */
+const fraseRodape =
+  dados.identidade?.frase?.trim() ||
+  dados.identidade?.lema?.trim() ||
+  dados.inicio?.frase?.trim() ||
+  ''
+const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').trim() || ''
+const instagramUrlBruto =
+  dados.contato?.instagram?.url?.trim() ||
+  (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : '')
+const instagramUrl = (() => {
+  if (!instagramUrlBruto) return ''
+  try {
+    const u = new URL(instagramUrlBruto)
+    if (u.protocol !== 'https:') return ''
+    const host = u.hostname.replace(/^www\./, '').toLowerCase()
+    if (host !== 'instagram.com' && host !== 'instagr.am') return ''
+    return u.toString()
+  } catch {
+    return ''
+  }
+})()
+const gaId = dados.analytics?.gaId?.trim() || ''
+const gtmId = dados.analytics?.gtmId?.trim() || ''
+---
+
+<!doctype html>
+<html lang="pt-BR" class="js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#2C2118" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{tituloCompleto}</title>
+    <link rel="icon" href="https://raquelmteixeira.adv.br/wp-content/uploads/2024/05/cropped-Logo-150x150.png" type="image/png" />
+    <link rel="apple-touch-icon" href="https://raquelmteixeira.adv.br/wp-content/uploads/2024/05/cropped-Logo-150x150.png" />
+    <meta property="og:image" content="https://raquelmteixeira.adv.br/wp-content/uploads/2024/05/cropped-Logo-150x150.png" />
+    <slot name="head" />
+    <TagsGoogle onde="head" gaId={gaId} gtmId={gtmId} />
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
+  </head>
+  <body>
+    <TagsGoogle onde="body" gaId={gaId} gtmId={gtmId} />
+    <div class="pagina">
+      <Nav marca={marca} whatsapp={whatsapp} />
+      <main>
+        <slot />
+      </main>
+      <Rodape
+        marca={marca}
+        frase={fraseRodape}
+        telefone={dados.contato?.whatsapp?.exibicao}
+        whatsapp={whatsapp}
+        email={dados.contato?.email}
+        instagramUrl={instagramUrl || undefined}
+        instagramUsuario={instagramUsuario || undefined}
+        mostrarCookies={Boolean(gaId || gtmId)}
+      />
+    </div>
+    <Flutuantes whatsapp={whatsapp} />
+    <Consentimento gaId={gaId} gtmId={gtmId} />
+    <script>
+      const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const alvos = document.querySelectorAll('.revelar')
+      if (reduzir || !('IntersectionObserver' in window)) {
+        alvos.forEach((el) => el.classList.add('revelar--visivel'))
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('revelar--visivel')
+                io.unobserve(entry.target)
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        )
+        alvos.forEach((el) => io.observe(el))
+      }
+    </script>
+  </body>
+</html>

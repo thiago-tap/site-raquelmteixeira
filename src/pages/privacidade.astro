@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro'
+import { buscarVitrine, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
+
+const dados = await buscarVitrine()
+const marca = marcaDoSite(dados)
+const whatsapp = linkWhatsapp(dados)
+---
+
+<Base
+  titulo={`Privacidade — ${marca}`}
+  descricao="Informações sobre privacidade e cookies deste site."
+  dados={dados}
+  whatsapp={whatsapp}
+  canonicalPath="/privacidade/"
+>
+  <section class="hero-area">
+    <div class="envoltorio revelar">
+      <p class="secao__olho">Legal</p>
+      <h1 class="secao__titulo">Privacidade</h1>
+      <p class="secao__apoio">
+        Este site é uma vitrine profissional. O formulário de contato apenas monta uma mensagem e
+        abre o WhatsApp no seu aparelho — os dados não são armazenados neste site.
+      </p>
+      <p class="secao__apoio">
+        Se houver cookies de analytics (Google Analytics / Tag Manager), eles só são ativados após
+        consentimento, quando configurados no painel.
+      </p>
+      <p class="secao__apoio">
+        Para dúvidas sobre o tratamento de dados do escritório, fale diretamente pelo WhatsApp.
+      </p>
+      <p><a class="btn btn--claro" href="/">Voltar à home</a></p>
+    </div>
+  </section>
+</Base>
