@@ -9,7 +9,7 @@
   --texto-suave: #5c4b3c;
   --linha: color-mix(in srgb, var(--marrom) 12%, transparent);
   --linha-clara: color-mix(in srgb, var(--creme) 18%, transparent);
-  --fonte-titulo: 'EB Garamond', 'Palatino Linotype', Palatino, Georgia, serif;
+  --fonte-titulo: 'Cormorant Garamond', 'Palatino Linotype', Palatino, Georgia, serif;
   --fonte-texto: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
   --largura: 70rem;
   --pad: clamp(1.25rem, 4vw, 2.5rem);
@@ -1665,4 +1665,323 @@ html.js .revelar.revelar--visivel {
 
 .nav__links {
   flex-wrap: wrap;
+}
+
+/* ——— Refino: papel, fio de ouro, serifada alta ——— */
+body {
+  background-color: var(--papel);
+  background-image:
+    radial-gradient(80rem 32rem at 0% -8%, #fffdf9 0%, transparent 55%),
+    radial-gradient(40rem 24rem at 100% 0%, color-mix(in srgb, var(--ouro) 14%, transparent), transparent 60%);
+}
+
+.nav {
+  background: color-mix(in srgb, var(--papel) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ouro) 35%, var(--linha));
+}
+
+.nav__marca {
+  font-weight: 500;
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+}
+
+.nav__links a {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nav__cta {
+  background: transparent;
+  color: var(--marrom);
+  border: 1px solid color-mix(in srgb, var(--marrom) 70%, var(--ouro));
+  letter-spacing: 0.16em;
+  font-size: 0.68rem;
+  padding: 0.7rem 1rem;
+}
+
+.nav__cta:hover {
+  background: var(--marrom);
+  color: var(--creme);
+}
+
+.hero--foto {
+  min-height: min(88vh, 46rem);
+}
+
+.hero--foto .hero__media::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--marrom) 74%, transparent),
+    color-mix(in srgb, var(--marrom) 86%, transparent)
+  );
+}
+
+@media (width >= 52rem) {
+  .hero--foto .hero__media::after {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--marrom) 28%, transparent), color-mix(in srgb, var(--marrom) 55%, transparent)),
+      linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--marrom) 90%, transparent) 0%,
+        color-mix(in srgb, var(--marrom) 58%, transparent) 42%,
+        color-mix(in srgb, var(--marrom) 16%, transparent) 100%
+      );
+  }
+}
+
+.hero--foto .hero__conteudo {
+  max-width: 38rem;
+  gap: 1.15rem;
+}
+
+.hero--foto .hero__especialidade {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ouro);
+  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+}
+
+.hero--foto .hero__especialidade::before {
+  content: '';
+  width: 1.75rem;
+  height: 1px;
+  background: var(--ouro);
+  flex-shrink: 0;
+}
+
+.hero--foto .hero__titulo {
+  font-weight: 500;
+  font-size: clamp(2.7rem, 6.2vw, 4.35rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  max-width: 12em;
+}
+
+.hero--foto .hero__frase {
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--creme) 88%, transparent);
+}
+
+.hero__cta-apoio {
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  letter-spacing: 0;
+}
+
+.btn {
+  background: transparent;
+  color: var(--marrom);
+  border: 1px solid color-mix(in srgb, var(--marrom) 72%, var(--ouro));
+  padding: 0.95rem 1.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.btn:hover {
+  background: var(--marrom);
+  color: var(--creme);
+  filter: none;
+  translate: none;
+}
+
+.hero--foto .btn,
+.secao--marrom .btn {
+  color: var(--creme);
+  border-color: var(--ouro);
+  background: transparent;
+}
+
+.hero--foto .btn:hover,
+.secao--marrom .btn:hover {
+  background: var(--ouro);
+  color: var(--marrom);
+  filter: none;
+  transform: none;
+}
+
+.secao {
+  padding: clamp(4.25rem, 10vh, 7rem) 0;
+}
+
+.secao__olho {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+}
+
+.secao__olho::before {
+  content: '';
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.secao__titulo {
+  font-weight: 500;
+  font-size: clamp(2.45rem, 5vw, 3.7rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.secao__cabeca {
+  gap: 0.85rem;
+  margin-bottom: 2.75rem;
+}
+
+.grade-areas {
+  gap: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ouro) 45%, var(--linha));
+}
+
+@media (width >= 40rem) {
+  .grade-areas {
+    gap: 0 2.5rem;
+  }
+}
+
+.card-area {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ouro) 45%, var(--linha));
+  padding: 1.85rem 0 1.7rem;
+  translate: none;
+}
+
+.card-area:hover {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--ouro) 45%, var(--linha));
+  translate: none;
+}
+
+.card-area__nome {
+  font-weight: 500;
+  font-size: clamp(1.7rem, 2.6vw, 2.15rem);
+  letter-spacing: -0.015em;
+}
+
+.card-area__link {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.grade-selos {
+  gap: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ouro) 40%, var(--linha));
+  border-bottom: 1px solid color-mix(in srgb, var(--ouro) 40%, var(--linha));
+}
+
+.selo {
+  background: transparent;
+  border: 0;
+  padding: 2rem 1.25rem;
+}
+
+@media (width >= 52rem) {
+  .selo + .selo {
+    border-left: 1px solid color-mix(in srgb, var(--ouro) 40%, var(--linha));
+  }
+}
+
+.selo strong {
+  font-weight: 500;
+  font-size: clamp(1.7rem, 2.5vw, 2.15rem);
+  letter-spacing: -0.02em;
+}
+
+.cartao-cta {
+  margin-top: 3.25rem;
+  padding: 2.8rem 1.5rem;
+  background: transparent;
+  color: var(--marrom);
+  border: 1px solid color-mix(in srgb, var(--ouro) 80%, var(--marrom));
+  outline: 1px solid color-mix(in srgb, var(--ouro) 45%, transparent);
+  outline-offset: 0.45rem;
+}
+
+.cartao-cta h2,
+.cartao-cta p {
+  color: var(--marrom);
+}
+
+.cartao-cta h2 {
+  font-weight: 500;
+  font-size: clamp(2.1rem, 4vw, 2.8rem);
+  max-width: 14em;
+}
+
+.circulo {
+  background: transparent;
+  color: var(--marrom);
+  border: 1px solid var(--ouro);
+  font-weight: 500;
+  animation: none;
+  box-shadow: none;
+}
+
+.grade-texto article {
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--ouro) 50%, var(--linha));
+}
+
+.grade-texto h3,
+.circulos h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 500;
+  font-size: 1.55rem;
+  letter-spacing: -0.015em;
+}
+
+.faq summary {
+  font-weight: 500;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+
+.card-artigo {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ouro) 45%, var(--linha));
+  padding: 1.25rem 0 0;
+}
+
+.card-artigo h3 {
+  margin: 0.35rem 0 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 500;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.form-contato__campo input,
+.form-contato__campo select,
+.form-contato__campo textarea {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--marrom) 28%, var(--ouro));
+  border-radius: 0;
+  background: transparent;
+  padding: 0.75rem 0.15rem;
+}
+
+.form-contato__campo label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ouro-texto);
 }
