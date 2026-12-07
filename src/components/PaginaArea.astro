@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro'
+import { areas, type AreaDef } from '../lib/areas'
+import {
+  areasParaHome,
+  buscarVitrine,
+  linkWhatsapp,
+  marcaDoSite,
+} from '../lib/vitrine'
+
+type Props = { slug: AreaDef['slug'] }
+
+const { slug } = Astro.props
+const dados = await buscarVitrine()
+const marca = marcaDoSite(dados)
+const lista = areasParaHome(dados)
+const area = lista.find((a) => a.slug === slug) || areas.find((a) => a.slug === slug)
+if (!area) throw new Error(`Área não encontrada: ${slug}`)
+
+const whatsapp = linkWhatsapp(dados, area.mensagemWhatsapp)
+const outras = lista.filter((a) => a.slug !== area.slug)
+const processo = area.etapas
+---
+
+<Base
+  titulo={`${area.nome} — ${marca}`}
+  descricao={area.resumo}
+  dados={dados}
+  whatsapp={whatsapp}
+  canonicalPath={area.rota}
+>
+  <section class="hero-area" data-hero>
+    <div class="envoltorio">
+      <p class="secao__olho">Área de atuação</p>
+      <h1 class="secao__titulo">{area.headline}</h1>
+      <p class="secao__apoio">{area.apoio}</p>
+      {
+        whatsapp && (
+          <a class="btn btn--claro" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            Falar sobre este assunto
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="envoltorio">
+      <header class="secao__cabeca revelar">
+        <p class="secao__olho">O que resolve</p>
+        <h2 class="secao__titulo">{area.nome}</h2>
+        <p class="secao__apoio">{area.resumo}</p>
+      </header>
+      <ul class="lista-resolve revelar">
+        {area.resolve.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="secao secao--superficie">
+    <div class="envoltorio">
+      <header class="secao__cabeca revelar">
+        <p class="secao__olho">Como funciona</p>
+        <h2 class="secao__titulo">Etapas do atendimento</h2>
+      </header>
+      <div class="grade-passos grade-passos--3">
+        {
+          processo.map((item, i) => (
+            <article class="passo revelar">
+              <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="passo__titulo">{item.titulo}</h3>
+              <p class="passo__texto">{item.texto}</p>
+            </article>
+          ))
+        }
+      </div>
+      {
+        whatsapp && (
+          <p style="margin-top:2rem">
+            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              WhatsApp — {area.nome}
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="envoltorio">
+      <header class="secao__cabeca revelar">
+        <p class="secao__olho">Outras áreas</p>
+        <h2 class="secao__titulo">Continue explorando</h2>
+      </header>
+      <div class="outras-areas revelar">
+        {outras.map((a) => (
+          <a class="link-texto" href={a.rota}>
+            {a.nome}
+            <span aria-hidden="true">→</span>
+          </a>
+        ))}
+        <a class="link-texto" href="/">
+          Voltar à home
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
