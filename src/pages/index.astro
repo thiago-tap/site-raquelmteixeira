@@ -4,13 +4,23 @@ import CarrosselArtigos from '../components/CarrosselArtigos.astro'
 import FormularioContato from '../components/FormularioContato.astro'
 import Icone from '../components/Icone.astro'
 import { juntarArtigos } from '../data/artigos'
-import { comoFunciona, diferenciais, fotoHero, hero, parceria, quemSou, selos } from '../data/legado'
+import {
+  comoFunciona,
+  diferenciais,
+  fotoHero,
+  hero,
+  linkWhatsappExtra,
+  quemSou,
+  selos,
+  whatsappExtra,
+} from '../data/legado'
 import { iconeDaArea } from '../lib/icones'
 import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
 const whatsapp = linkWhatsapp(dados)
+const whatsappSecundario = linkWhatsappExtra()
 const areas = areasParaHome(dados)
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
 const artigos = juntarArtigos(dados.blog, marca)
@@ -36,16 +46,15 @@ const artigos = juntarArtigos(dados.blog, marca)
     </div>
     <div class="envoltorio hero__grade">
       <div class="hero__conteudo">
-        <p class="hero__especialidade">OAB/DF 27.389 · Brasília</p>
+        <p class="hero__especialidade">OAB/DF 27.389 · Brasília · Atendimento online</p>
         <h1 class="hero__titulo">{hero.titulo}</h1>
-        <p class="hero__frase">{hero.subtitulo}</p>
         {hero.paragrafos.map((p) => <p class="hero__frase">{p}</p>)}
         {
           whatsapp && (
             <div class="hero__acoes">
               <p class="hero__cta-apoio">{hero.ctaApoio}</p>
               <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-                Enviar mensagem
+                {hero.ctaBotao}
               </a>
             </div>
           )
@@ -63,7 +72,7 @@ const artigos = juntarArtigos(dados.blog, marca)
       <div class="grade-areas">
         {
           areas.map((area) => (
-            <a class="card-area" href={area.rota}>
+            <a class="card-area" href={area.temPagina ? area.rota : '/#contato'}>
               <Icone nome={iconeDaArea[area.slug]} />
               <h3 class="card-area__nome">{area.nome}</h3>
               {
@@ -76,7 +85,8 @@ const artigos = juntarArtigos(dados.blog, marca)
                 )
               }
               <span class="card-area__link">
-                Conhecer esta área <span aria-hidden="true">→</span>
+                {area.temPagina ? 'Conhecer esta área' : 'Falar no WhatsApp'}{' '}
+                <span aria-hidden="true">→</span>
               </span>
             </a>
           ))
@@ -104,7 +114,7 @@ const artigos = juntarArtigos(dados.blog, marca)
             <h2>{hero.ctaTitulo}</h2>
             <p>{hero.ctaApoio}</p>
             <a class="btn btn--linha-claro" href={whatsapp} target="_blank" rel="noopener noreferrer">
-              Enviar mensagem
+              {hero.ctaBotao}
             </a>
           </div>
         )
@@ -170,20 +180,6 @@ const artigos = juntarArtigos(dados.blog, marca)
     </div>
   </section>
 
-  <section class="secao" id="parcerias">
-    <div class="envoltorio">
-      <header class="secao__cabeca">
-        <p class="secao__olho">Escritório</p>
-        <h2 class="secao__titulo">{parceria.titulo}</h2>
-      </header>
-      <article class="card-parceria">
-        <h3>{parceria.nome}</h3>
-        <p>{parceria.oab}</p>
-        <p>{parceria.texto}</p>
-      </article>
-    </div>
-  </section>
-
   <section class="secao secao--superficie" id="conteudo">
     <div class="envoltorio">
       <header class="secao__cabeca">
@@ -223,12 +219,17 @@ const artigos = juntarArtigos(dados.blog, marca)
       <header class="secao__cabeca" style="margin-bottom:0">
         <p class="secao__olho">Contato</p>
         <h2 class="secao__titulo">Entre em contato agora mesmo!</h2>
+        <p class="secao__apoio">Atendimento somente online.</p>
         {
           dados.contato?.whatsapp?.exibicao && whatsapp && (
             <p class="secao__apoio">
-              Telefone:{' '}
+              WhatsApp:{' '}
               <a href={whatsapp} target="_blank" rel="noopener noreferrer">
                 {dados.contato.whatsapp.exibicao}
+              </a>
+              {' · '}
+              <a href={whatsappSecundario} target="_blank" rel="noopener noreferrer">
+                {whatsappExtra.exibicao}
               </a>
             </p>
           )

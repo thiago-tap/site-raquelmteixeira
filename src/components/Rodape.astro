@@ -1,5 +1,5 @@
 ---
-import { avisoRodape, linkedin } from '../data/legado'
+import { avisoRodape, linkWhatsappExtra, linkedin, whatsappExtra } from '../data/legado'
 
 type Props = {
   marca: string
@@ -17,13 +17,11 @@ const { marca, frase, telefone, whatsapp, email, instagramUrl, instagramUsuario,
 const ano = new Date().getFullYear()
 
 const areas = [
-  { nome: 'TEA e PCD', rota: '/tea-e-pcd/' },
-  { nome: 'Trânsito', rota: '/transito/' },
-  { nome: 'LGPD', rota: '/lgpd/' },
-  { nome: 'Penal', rota: '/penal/' },
-  { nome: 'Consumidor', rota: '/consumidor/' },
   { nome: 'Família', rota: '/familia-e-sucessoes/' },
+  { nome: 'Trânsito', rota: '/transito/' },
+  { nome: 'TEA e PCD', rota: '/tea-e-pcd/' },
 ]
+const whatsappSecundario = linkWhatsappExtra()
 
 function urlInstagramSegura(bruta?: string): string | undefined {
   if (!bruta?.trim()) return undefined
@@ -89,9 +87,6 @@ const igHref = urlInstagramSegura(instagramUrl)
           <a href="/#diferenciais">Diferenciais</a>
         </li>
         <li>
-          <a href="/#parcerias">Parcerias</a>
-        </li>
-        <li>
           <a href="/#contato">Contato</a>
         </li>
         <li>
@@ -116,6 +111,10 @@ const igHref = urlInstagramSegura(instagramUrl)
             <a href={whatsapp} target="_blank" rel="noopener noreferrer">
               {telefone}
             </a>
+            <a href={whatsappSecundario} target="_blank" rel="noopener noreferrer">
+              {whatsappExtra.exibicao}
+            </a>
+            <p>Atendimento somente online.</p>
           </div>
         ) : null
       }
