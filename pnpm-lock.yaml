@@ -15,9 +15,9 @@ importers:
       '@astrojs/cloudflare':
         specifier: ^14.4.8
         version: 14.4.8(astro@7.4.12(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(workerd@1.20261113.1)(wrangler@4.162.0)(yaml@2.9.1)
-      '@fontsource/eb-garamond':
-        specifier: ^5.3.0
-        version: 5.3.0
+      '@fontsource/cormorant-garamond':
+        specifier: 5.2.8
+        version: 5.2.8
       '@fontsource/source-sans-3':
         specifier: ^5.2.9
         version: 5.3.1
@@ -490,8 +490,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/eb-garamond@5.3.0':
-    resolution: {integrity: sha512-VplwHpB8FLuzl+4G5LDci1b3Z4SghiuXH8XEgaxjnOb5aue5mEt1njmDKeO6iyLeGa73LffU7PC7hzncLRx0ZA==}
+  '@fontsource/cormorant-garamond@5.2.8':
+    resolution: {integrity: sha512-ylx8F6QQ0cyhS/fyeAqv3SlZNr+y3Cvt/AOd1e2hVA62Eg86vPqjugN7l5rsh6pnjbwHRaPNZWh98hyT7sasAQ==}
 
   '@fontsource/source-sans-3@5.3.1':
     resolution: {integrity: sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==}
@@ -2048,7 +2048,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/eb-garamond@5.3.0': {}
+  '@fontsource/cormorant-garamond@5.2.8': {}
 
   '@fontsource/source-sans-3@5.3.1': {}
 
