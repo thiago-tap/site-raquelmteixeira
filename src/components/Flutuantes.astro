@@ -1,0 +1,10 @@
+---
+import VoltarAoTopo from './VoltarAoTopo.astro'
+import WhatsAppFlutuante from './WhatsAppFlutuante.astro'
+
+type Props = { whatsapp: string | null }
+const { whatsapp } = Astro.props
+---
+
+<VoltarAoTopo />
+{whatsapp ? <WhatsAppFlutuante whatsapp={whatsapp} /> : null}

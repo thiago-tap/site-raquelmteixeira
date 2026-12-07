@@ -1,0 +1,120 @@
+---
+type Props = {
+  marca: string
+  frase?: string
+  telefone?: string
+  whatsapp: string | null
+  email?: string
+  instagramUrl?: string
+  instagramUsuario?: string
+  mostrarCookies?: boolean
+}
+
+const { marca, frase, telefone, whatsapp, email, instagramUrl, instagramUsuario, mostrarCookies = false } =
+  Astro.props
+const ano = new Date().getFullYear()
+
+const areas = [
+  { nome: 'TEA e PCD', rota: '/tea-e-pcd/' },
+  { nome: 'Trânsito', rota: '/transito/' },
+  { nome: 'LGPD', rota: '/lgpd/' },
+  { nome: 'Penal', rota: '/penal/' },
+  { nome: 'Consumidor', rota: '/consumidor/' },
+  { nome: 'Família', rota: '/familia-e-sucessoes/' },
+]
+
+function urlInstagramSegura(bruta?: string): string | undefined {
+  if (!bruta?.trim()) return undefined
+  try {
+    const u = new URL(bruta.trim())
+    if (u.protocol !== 'https:') return undefined
+    const host = u.hostname.replace(/^www\./, '').toLowerCase()
+    if (host !== 'instagram.com' && host !== 'instagr.am') return undefined
+    return u.toString()
+  } catch {
+    return undefined
+  }
+}
+
+const igHref = urlInstagramSegura(instagramUrl)
+---
+
+<footer class="rodape">
+  <div class="envoltorio rodape__grade">
+    <div class="rodape__marca-bloco">
+      <p class="rodape__marca">
+        <img
+          class="rodape__icone"
+          src="https://raquelmteixeira.adv.br/wp-content/uploads/2024/05/cropped-Logo-150x150.png"
+          width="36"
+          height="36"
+          alt=""
+          decoding="async"
+        />
+        <span>{marca}</span>
+      </p>
+      {
+        frase ? <p class="rodape__frase">{frase}</p> : (
+          <p class="rodape__frase">Advogado · Família · Inventário · Imóveis · Nacionalidade e vistos</p>
+        )
+      }
+    </div>
+
+    <nav class="rodape__nav" aria-label="Rodapé">
+      <ul>
+        {areas.map((a) => (
+          <li>
+            <a href={a.rota}>{a.nome}</a>
+          </li>
+        ))}
+        <li>
+          <a href="/#sobre">Sobre</a>
+        </li>
+        <li>
+          <a href="/#contato">Contato</a>
+        </li>
+        <li>
+          <a href="/privacidade/">Privacidade</a>
+        </li>
+        {
+          mostrarCookies ? (
+            <li>
+              <a href="/privacidade/#cookies" data-reabrir-consentimento>Cookies</a>
+            </li>
+          ) : null
+        }
+      </ul>
+    </nav>
+
+    <div class="rodape__contatos">
+      {
+        telefone && whatsapp ? (
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+            WhatsApp {telefone}
+          </a>
+        ) : null
+      }
+      {
+        igHref ? (
+          <a href={igHref} target="_blank" rel="noopener noreferrer">
+            @{instagramUsuario || 'Instagram'}
+          </a>
+        ) : null
+      }
+      {email ? <a href={`mailto:${email}`}>{email}</a> : null}
+    </div>
+  </div>
+
+  <div class="rodape__base">
+    <div class="envoltorio">
+      <p class="rodape__copy">© {ano} {marca}</p>
+      <p class="rodape__credito">
+        Desenvolvido por:{' '}
+        <a href="https://www.instagram.com/thiagaotap/" target="_blank" rel="noopener noreferrer"
+          >Thiago Albuquerque</a
+        >
+        {' · '}Estúdio Sites
+      </p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,33 @@
+---
+---
+
+<button
+  type="button"
+  class="flutuante-topo"
+  aria-label="Voltar ao topo"
+  data-voltar-topo
+>
+  <svg class="flutuante-topo__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path d="M12 20V4M6 10l6-6 6 6"></path>
+  </svg>
+</button>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('[data-voltar-topo]')
+  const hero = document.querySelector('[data-hero]')
+  if (botao) {
+    const atualizar = () => {
+      const limiteHero = hero ? hero.getBoundingClientRect().bottom : 120
+      const visivel = limiteHero < 40
+      botao.toggleAttribute('data-visivel', visivel)
+      botao.inert = !visivel
+    }
+    botao.addEventListener('click', () => {
+      const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' })
+    })
+    atualizar()
+    window.addEventListener('scroll', atualizar, { passive: true })
+    window.addEventListener('resize', atualizar)
+  }
+</script>
