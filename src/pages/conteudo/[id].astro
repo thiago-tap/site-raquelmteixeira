@@ -49,7 +49,19 @@ const whatsapp = linkWhatsapp(dados)
       {capa && <img class="artigo__capa" src={capa} alt={capaAlt} width="1200" height="675" />}
       {
         aviso ? (
-          <p>O texto deste artigo não carregou agora. Tente de novo em instantes.</p>
+          <p>
+            O texto deste artigo não carregou agora. Tente de novo em instantes.
+            {
+              whatsapp && (
+                <>
+                  {' '}
+                  <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                    Falar no WhatsApp
+                  </a>
+                </>
+              )
+            }
+          </p>
         ) : (
           <div class="artigo__corpo">
             {
