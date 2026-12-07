@@ -301,18 +301,20 @@ export function urlRetratoSobre(dados: Vitrine): string | undefined {
 
 /** Áreas estáticas enriquecidas com pacotes da vitrine quando houver match. */
 export function areasParaHome(dados: Vitrine): Array<AreaDef & { pacoteId?: string }> {
-  return areas.map((area) => {
-    const pacote = dados.pacotes?.find((p) => areaPorPacoteNome(p.nome)?.slug === area.slug)
-    if (!pacote) return area
-    return {
-      ...area,
-      pacoteId: pacote.id,
-      nome: area.nome,
-      resumo: area.resumo,
-      paragrafos: area.paragrafos,
-      mensagemWhatsapp: pacote.mensagemWhatsapp?.trim() || area.mensagemWhatsapp,
-      resolve:
-        pacote.itens && pacote.itens.length >= area.resolve.length ? pacote.itens : area.resolve,
-    }
-  })
+  return areas
+    .map((area) => {
+      const pacote = dados.pacotes?.find((p) => areaPorPacoteNome(p.nome)?.slug === area.slug)
+      if (!pacote) return area
+      return {
+        ...area,
+        pacoteId: pacote.id,
+        nome: area.nome,
+        resumo: area.resumo,
+        paragrafos: area.paragrafos,
+        mensagemWhatsapp: pacote.mensagemWhatsapp?.trim() || area.mensagemWhatsapp,
+        resolve:
+          pacote.itens && pacote.itens.length >= area.resolve.length ? pacote.itens : area.resolve,
+      }
+    })
+    .sort((a, b) => a.ordem - b.ordem)
 }

@@ -9,7 +9,6 @@ const { whatsapp } = Astro.props
   href={whatsapp}
   target="_blank"
   rel="noopener noreferrer"
-  data-flutuante-wa
   aria-label="Falar no WhatsApp"
 >
   <svg class="flutuante-wa__icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -19,26 +18,3 @@ const { whatsapp } = Astro.props
   </svg>
   <span class="flutuante-wa__texto">WhatsApp</span>
 </a>
-
-<script>
-  const botao = document.querySelector<HTMLElement>('[data-flutuante-wa]')
-  const hero = document.querySelector('[data-hero]')
-  const contato = document.querySelector('[data-contato]')
-  if (botao) {
-    const atualizar = () => {
-      const limiteHero = hero ? hero.getBoundingClientRect().bottom : 120
-      const contatoVisivel =
-        contato != null &&
-        contato.getBoundingClientRect().top < window.innerHeight - 40 &&
-        contato.getBoundingClientRect().bottom > 80
-      const aposHero = limiteHero < 40
-
-      botao.toggleAttribute('data-visivel', aposHero)
-      botao.toggleAttribute('data-oculto-contato', contatoVisivel)
-      botao.inert = !aposHero || contatoVisivel
-    }
-    atualizar()
-    window.addEventListener('scroll', atualizar, { passive: true })
-    window.addEventListener('resize', atualizar)
-  }
-</script>

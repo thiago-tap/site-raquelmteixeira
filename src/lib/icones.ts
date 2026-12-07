@@ -13,10 +13,8 @@ export type NomeIcone =
   | 'referencia'
 
 export const iconeDaArea: Record<AreaSlug, NomeIcone> = {
-  'tea-e-pcd': 'coracao',
-  transito: 'semaforo',
-  lgpd: 'escudo',
-  penal: 'martelo',
-  consumidor: 'aperto',
   'familia-e-sucessoes': 'prancheta',
+  transito: 'semaforo',
+  'tea-e-pcd': 'coracao',
+  consumidor: 'aperto',
 }

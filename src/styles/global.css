@@ -1131,6 +1131,7 @@ picture.sobre-retrato img {
 
 .rodape__nav a,
 .rodape__contatos a {
+  display: block;
   text-decoration: none;
   color: color-mix(in srgb, var(--creme) 78%, transparent);
 }
@@ -1156,13 +1157,12 @@ picture.sobre-retrato img {
 }
 
 .rodape__linha {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.45rem 1.5rem;
-  align-items: baseline;
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
   max-width: 40rem;
   margin: 1rem auto 0;
+  text-align: center;
 }
 
 .rodape__copy {
@@ -1321,15 +1321,9 @@ picture.sobre-retrato img {
   }
 }
 
-html.js .flutuante-wa:not([data-visivel]),
 html.js .flutuante-topo:not([data-visivel]) {
   opacity: 0;
   translate: 0 0.6rem;
-  pointer-events: none;
-}
-
-html.js .flutuante-wa[data-oculto-contato] {
-  opacity: 0;
   pointer-events: none;
 }
 
