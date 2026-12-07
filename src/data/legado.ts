@@ -15,9 +15,9 @@ export const hero = {
 }
 
 export const selos = [
-  { linha: 'Atendimento personalizado', forte: 'Satisfação garantida' },
-  { linha: 'Carteira limitada de clientes', forte: 'Compromisso com a qualidade' },
-  { linha: 'Referência em atendimento', forte: 'Supere as expectativas' },
+  { linha: 'Atendimento personalizado', forte: 'Satisfação garantida', icone: 'atendimento' as const },
+  { linha: 'Carteira limitada de clientes', forte: 'Compromisso com a qualidade', icone: 'qualidade' as const },
+  { linha: 'Referência em atendimento', forte: 'Supere as expectativas', icone: 'referencia' as const },
 ]
 
 export const quemSou = {

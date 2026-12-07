@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro'
 import CarrosselArtigos from '../components/CarrosselArtigos.astro'
 import FormularioContato from '../components/FormularioContato.astro'
+import Icone from '../components/Icone.astro'
 import { juntarArtigos } from '../data/artigos'
 import { comoFunciona, diferenciais, fotoHero, hero, parceria, quemSou, selos } from '../data/legado'
+import { iconeDaArea } from '../lib/icones'
 import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
@@ -41,10 +43,9 @@ const artigos = juntarArtigos(dados.blog, marca)
         {
           whatsapp && (
             <div class="hero__acoes">
+              <p class="hero__cta-apoio">{hero.ctaApoio}</p>
               <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-                <span class="btn__olho">{hero.ctaApoio}</span>
-                {hero.ctaTitulo}
-                <span class="btn__miudo">{hero.ctaBotao}</span>
+                Enviar mensagem
               </a>
             </div>
           )
@@ -63,6 +64,7 @@ const artigos = juntarArtigos(dados.blog, marca)
         {
           areas.map((area) => (
             <a class="card-area" href={area.rota}>
+              <Icone nome={iconeDaArea[area.slug]} />
               <h3 class="card-area__nome">{area.nome}</h3>
               {
                 area.paragrafos?.length ? (
@@ -84,14 +86,28 @@ const artigos = juntarArtigos(dados.blog, marca)
   </section>
 
   <section class="secao secao--superficie" id="selos">
-    <div class="envoltorio grade-selos">
+    <div class="envoltorio">
+      <div class="grade-selos">
+        {
+          selos.map((selo) => (
+            <p class="selo">
+              <Icone nome={selo.icone} />
+              {selo.linha}
+              <strong>{selo.forte}</strong>
+            </p>
+          ))
+        }
+      </div>
       {
-        selos.map((selo) => (
-          <p class="selo">
-            {selo.linha}
-            <strong>{selo.forte}</strong>
-          </p>
-        ))
+        whatsapp && (
+          <div class="cartao-cta">
+            <h2>{hero.ctaTitulo}</h2>
+            <p>{hero.ctaApoio}</p>
+            <a class="btn btn--linha-claro" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              Enviar mensagem
+            </a>
+          </div>
+        )
       }
     </div>
   </section>
