@@ -62,18 +62,31 @@ const igHref = urlInstagramSegura(instagramUrl)
       }
     </div>
 
-    <nav class="rodape__nav" aria-label="Rodapé">
+    <nav class="rodape__nav" aria-label="Atuação">
+      <p class="rodape__rotulo">Atuação</p>
       <ul>
         {areas.map((a) => (
           <li>
             <a href={a.rota}>{a.nome}</a>
           </li>
         ))}
+      </ul>
+    </nav>
+
+    <nav class="rodape__nav" aria-label="Escritório">
+      <p class="rodape__rotulo">Escritório</p>
+      <ul>
         <li>
           <a href="/conteudo/">Conteúdo</a>
         </li>
         <li>
+          <a href="/#como-funciona">Como funciona</a>
+        </li>
+        <li>
           <a href="/#sobre">Quem sou</a>
+        </li>
+        <li>
+          <a href="/#diferenciais">Diferenciais</a>
         </li>
         <li>
           <a href="/#parcerias">Parcerias</a>
@@ -95,32 +108,53 @@ const igHref = urlInstagramSegura(instagramUrl)
     </nav>
 
     <div class="rodape__contatos">
+      <p class="rodape__rotulo">Contato</p>
       {
         telefone && whatsapp ? (
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-            WhatsApp {telefone}
-          </a>
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">WhatsApp</p>
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+              {telefone}
+            </a>
+          </div>
         ) : null
       }
       {
         igHref ? (
-          <a href={igHref} target="_blank" rel="noopener noreferrer">
-            @{instagramUsuario || 'Instagram'}
-          </a>
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">Instagram</p>
+            <a href={igHref} target="_blank" rel="noopener noreferrer">
+              @{instagramUsuario || 'instagram'}
+            </a>
+          </div>
         ) : null
       }
-      {email ? <a href={`mailto:${email}`}>{email}</a> : null}
-      <a href={linkedin.url} target="_blank" rel="noopener noreferrer">{linkedin.nome}</a>
+      {
+        email ? (
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">E-mail</p>
+            <a href={`mailto:${email}`}>{email}</a>
+          </div>
+        ) : null
+      }
+      <div>
+        <p class="rodape__rotulo rodape__rotulo--miudo">LinkedIn</p>
+        <a href={linkedin.url} target="_blank" rel="noopener noreferrer">
+          {linkedin.nome}
+        </a>
+      </div>
     </div>
   </div>
 
   <div class="rodape__base">
     <div class="envoltorio">
       <p class="rodape__aviso">{avisoRodape}</p>
-      <p class="rodape__copy">Advogada {marca} © {ano} Todos os Direitos Reservados</p>
-      <p class="rodape__credito">
-        Desenvolvido por <a href="https://catiteo.com/" target="_blank" rel="noopener noreferrer">Catiteo</a>
-      </p>
+      <div class="rodape__linha">
+        <p class="rodape__copy">Advogada {marca} © {ano} Todos os Direitos Reservados</p>
+        <p class="rodape__credito">
+          Desenvolvido por <a href="https://catiteo.com/" target="_blank" rel="noopener noreferrer">Catiteo</a>
+        </p>
+      </div>
     </div>
   </div>
 </footer>

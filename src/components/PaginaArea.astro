@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
+import Icone from './Icone.astro'
+import { iconeDaArea } from '../lib/icones'
 import { areas, type AreaDef } from '../lib/areas'
 import {
   areasParaHome,
@@ -32,6 +34,7 @@ const processo = area.etapas
   <section class="hero-area" data-hero>
     <div class="envoltorio">
       <p class="secao__olho">Área de atuação</p>
+      <Icone nome={iconeDaArea[area.slug]} />
       <h1 class="secao__titulo">{area.headline}</h1>
       <p class="secao__apoio">{area.apoio}</p>
       {
