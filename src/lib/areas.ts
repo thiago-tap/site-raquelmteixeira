@@ -15,6 +15,8 @@ export type AreaDef = {
   resumo: string
   headline: string
   apoio: string
+  /** Parágrafo corrido, quando a área no site atual não é uma lista. */
+  paragrafos?: string[]
   resolve: string[]
   etapas: Array<{ titulo: string; texto: string }>
   mensagemWhatsapp: string
@@ -27,7 +29,7 @@ export const areas: AreaDef[] = [
   {
     slug: 'tea-e-pcd',
     rota: '/tea-e-pcd/',
-    nome: 'TEA e PCD',
+    nome: 'Direito das Pessoas com TEA e PCD',
     aliases: ['TEA e PCD', 'TEA', 'PCD', 'Direito das pessoas com TEA e PCD', 'tea-e-pcd'],
     resumo:
       'Saúde, educação, benefícios e documentos de pessoas com TEA e deficiência, com o caminho explicado em cada etapa.',
@@ -35,10 +37,16 @@ export const areas: AreaDef[] = [
     apoio:
       'Do diagnóstico aos benefícios, o pedido fica mais seguro quando alguém organiza o que a lei garante e quais documentos entram.',
     resolve: [
-      'Saúde, educação e assistência social',
-      'Isenção de impostos e descontos',
-      'CIPTEA, passe livre e atendimento prioritário',
-      'Vaga de estacionamento e outros direitos previstos em lei',
+      'Saúde',
+      'Educação',
+      'Assistência Social',
+      'Isenção de Impostos',
+      'Atendimento prioritário',
+      'Passe livre',
+      'Descontos em contas de luz',
+      'Carteira de Identificação (CIPTEA)',
+      'Vaga prioritária em estacionamentos',
+      'Dentre outros',
     ],
     etapas: [
       {
@@ -59,7 +67,7 @@ export const areas: AreaDef[] = [
   {
     slug: 'transito',
     rota: '/transito/',
-    nome: 'Direito de trânsito',
+    nome: 'Direito de Trânsito',
     aliases: ['Trânsito', 'Direito de trânsito', 'Direito de Trânsito', 'transito'],
     resumo:
       'Multas, pontos, suspensão ou cassação de CNH e outros pedidos de trânsito, com a defesa organizada desde o início.',
@@ -68,9 +76,13 @@ export const areas: AreaDef[] = [
       'Uma notificação de trânsito tem prazo. O trabalho começa por ler o auto e ver qual recurso ou pedido cabe.',
     resolve: [
       'Multas de trânsito',
-      'Suspensão, cassação e excesso de pontos na CNH',
-      'CNH provisória',
-      'Lei Seca, usucapião de veículos e renúncia de propriedade',
+      'Suspensão e/ou cassação de CNH',
+      'Excesso de pontos na CNH',
+      'Cancelamento de CNH provisória',
+      'Lei Seca (bafômetro)',
+      'Usucapião de veículos',
+      'Renúncia de propriedade',
+      'Dentre outros',
     ],
     etapas: [
       {
@@ -91,18 +103,22 @@ export const areas: AreaDef[] = [
   {
     slug: 'lgpd',
     rota: '/lgpd/',
-    nome: 'LGPD',
+    nome: 'Consultoria em Privacidade e Proteção de Dados (LGPD)',
     aliases: ['LGPD', 'Privacidade', 'Proteção de dados', 'lgpd'],
     resumo:
       'Adequação de empresas à Lei Geral de Proteção de Dados, do diagnóstico à implementação.',
     headline: 'Sua empresa adequada à LGPD, com um plano objetivo',
     apoio:
       'A Lei 13.709/2018 define como coletar, tratar e compartilhar dados pessoais. O projeto organiza o que a empresa já faz e o que precisa ajustar.',
+    paragrafos: [
+      'A Lei nº 13.709/2018 (Lei Geral de Proteção de Dados – LGPD) define as diretrizes para coleta, tratamento e compartilhamento de dados pessoais, e impõe multas a quem não cumpre os requisitos estabelecidos.',
+      'A sua empresa está adequada à LGPD?',
+      'Desenvolvemos projetos de adequação de empresa à LGPD e atuamos na sua implementação.',
+    ],
     resolve: [
-      'Diagnóstico do tratamento de dados',
-      'Políticas, contratos e registros',
-      'Implementação do plano de adequação',
-      'Orientação em incidente e relacionamento com titulares',
+      'A Lei nº 13.709/2018 (Lei Geral de Proteção de Dados – LGPD) define as diretrizes para coleta, tratamento e compartilhamento de dados pessoais, e impõe multas a quem não cumpre os requisitos estabelecidos.',
+      'A sua empresa está adequada à LGPD?',
+      'Desenvolvemos projetos de adequação de empresa à LGPD e atuamos na sua implementação.',
     ],
     etapas: [
       {
@@ -123,7 +139,7 @@ export const areas: AreaDef[] = [
   {
     slug: 'penal',
     rota: '/penal/',
-    nome: 'Direito penal',
+    nome: 'Direito Penal',
     aliases: ['Penal', 'Direito penal', 'Direito Penal', 'penal'],
     resumo:
       'Acompanhamento na fase policial, no processo e na execução penal, com parceria em direito penal.',
@@ -131,10 +147,9 @@ export const areas: AreaDef[] = [
     apoio:
       'Cada fase pede uma conduta diferente. O atendimento cobre o inquérito, o processo e a execução, com comunicação direta.',
     resolve: [
-      'Acompanhamento em delegacia e pedidos de liberdade',
-      'Audiências, recursos e tribunal do júri',
-      'Execução penal: progressão, livramento e outros pedidos',
-      'Parceria com o Dr. Aaron Schwartz Martins dos Santos, OAB/DF 79.765',
+      'Fase Policial: acompanhamento em delegacias e pedidos de liberdade',
+      'Fase Judicial: audiências, recursos e tribunal do júri',
+      'Execução Penal: livramento condicional, progressão de regime, dentre outros',
     ],
     etapas: [
       {
@@ -155,7 +170,7 @@ export const areas: AreaDef[] = [
   {
     slug: 'consumidor',
     rota: '/consumidor/',
-    nome: 'Direito do consumidor',
+    nome: 'Direito do Consumidor',
     aliases: ['Consumidor', 'Direito do consumidor', 'Direito do Consumidor', 'consumidor'],
     resumo:
       'Plano de saúde, cobrança indevida, dívida e contrato bancário, com o pedido explicado antes de protocolar.',
@@ -163,9 +178,9 @@ export const areas: AreaDef[] = [
     apoio:
       'Negativa de tratamento, desconto não autorizado ou dívida que não fecha pedem leitura do contrato e do que dá para pedir.',
     resolve: [
-      'Planos de saúde: reajuste, negativa e cancelamento',
-      'Cobrança indevida e dano moral',
-      'Repactuação de dívidas',
+      'Planos de Saúde: reajustes abusivos; negativas de tratamentos, cirurgias, internação e medicamentos; cancelamento ou suspensão indevida',
+      'Indenização por danos morais: cobranças indevidas de cartão de crédito e empréstimo consignado não solicitado',
+      'Repactuação de dívidas: empréstimo consignado e compras a prazo',
       'Revisão de contrato bancário',
     ],
     etapas: [
@@ -187,18 +202,14 @@ export const areas: AreaDef[] = [
   {
     slug: 'familia-e-sucessoes',
     rota: '/familia-e-sucessoes/',
-    nome: 'Família e sucessões',
+    nome: 'Direito de Família e Sucessões',
     aliases: ['Família', 'Família e sucessões', 'Inventário', 'Sucessões', 'familia-e-sucessoes'],
     resumo:
       'Inventário extrajudicial, divórcio extrajudicial e ação de alimentos, com documentos e etapas à vista.',
     headline: 'Inventário, divórcio e alimentos sem perder o fio',
     apoio:
       'Família e patrimônio no mesmo caso pedem organização de pessoas, papéis e prazos.',
-    resolve: [
-      'Inventário extrajudicial',
-      'Divórcio extrajudicial',
-      'Ação de alimentos',
-    ],
+    resolve: ['Inventário Extrajudicial', 'Divórcio Extrajudicial', 'Ação de Alimentos'],
     etapas: [
       {
         titulo: 'O caso',

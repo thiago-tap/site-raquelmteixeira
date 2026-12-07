@@ -242,10 +242,12 @@ export function areasParaHome(dados: Vitrine): Array<AreaDef & { pacoteId?: stri
     return {
       ...area,
       pacoteId: pacote.id,
-      nome: pacote.nome?.trim() || area.nome,
-      resumo: pacote.chamada?.trim() || pacote.cobertura?.trim() || area.resumo,
+      nome: area.nome,
+      resumo: area.resumo,
+      paragrafos: area.paragrafos,
       mensagemWhatsapp: pacote.mensagemWhatsapp?.trim() || area.mensagemWhatsapp,
-      resolve: pacote.itens?.length ? pacote.itens : area.resolve,
+      resolve:
+        pacote.itens && pacote.itens.length >= area.resolve.length ? pacote.itens : area.resolve,
     }
   })
 }
