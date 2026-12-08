@@ -59,7 +59,11 @@ export const comoFunciona = {
         'Você está no centro de cada decisão. Mantemos você informado e participativo durante todo o processo, proporcionando tranquilidade e clareza.',
     },
     { titulo: 'Resolução', texto: 'Nosso objetivo é alcançar a melhor solução possível, agindo com rapidez e eficácia.' },
-    { titulo: 'Prestação de contas e resultados ao final de cada processo', texto: '' },
+    {
+      titulo: 'Prestação de contas e resultados ao final de cada processo',
+      texto:
+        'No encerramento, você recebe o relato do que foi feito, o resultado alcançado e os documentos do seu caso.',
+    },
   ],
 }
 
