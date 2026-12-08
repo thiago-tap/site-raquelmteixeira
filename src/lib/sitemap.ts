@@ -39,12 +39,14 @@ export function textoDoRobots(origem: string): string {
   return ['User-agent: *', 'Allow: /', '', `Sitemap: ${base}/sitemap.xml`, ''].join('\n')
 }
 
+const cacheCurto = 'public, max-age=60, stale-while-revalidate=300'
+
 export const cabecalhosDoXml = {
   'Content-Type': 'application/xml; charset=utf-8',
-  'Cache-Control': 'public, max-age=3600',
+  'Cache-Control': cacheCurto,
 }
 
 export const cabecalhosDoRobots = {
   'Content-Type': 'text/plain; charset=utf-8',
-  'Cache-Control': 'public, max-age=3600',
+  'Cache-Control': cacheCurto,
 }

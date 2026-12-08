@@ -15,7 +15,10 @@ export const GET: APIRoute = async ({ url }) => {
     ...areas.filter((area) => area.temPagina).map((area) => ({ caminho: area.rota })),
     { caminho: '/privacidade/' },
     { caminho: '/conteudo/' },
-    ...artigos.map((artigo) => ({ caminho: `/conteudo/${artigo.id}/`, lastmod: artigo.dataIso })),
+    ...artigos.map((artigo) => ({
+      caminho: `/conteudo/${encodeURIComponent(artigo.id)}/`,
+      lastmod: artigo.dataIso,
+    })),
   ]
   return new Response(xmlDoSitemap(origem, itens), { headers: cabecalhosDoXml })
 }
