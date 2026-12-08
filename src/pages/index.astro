@@ -15,7 +15,7 @@ import {
   whatsappExtra,
 } from '../data/legado'
 import { iconeDaArea } from '../lib/icones'
-import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
+import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite, urlMidiaVitrine } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
@@ -23,6 +23,7 @@ const whatsapp = linkWhatsapp(dados)
 const whatsappSecundario = linkWhatsappExtra()
 const areas = areasParaHome(dados)
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
+const parcerias = [...(dados.parcerias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
 const artigos = juntarArtigos(dados.blog, marca)
 ---
 
@@ -46,7 +47,10 @@ const artigos = juntarArtigos(dados.blog, marca)
     </div>
     <div class="envoltorio hero__grade">
       <div class="hero__conteudo">
-        <p class="hero__especialidade">OAB/DF 27.389 · Brasília · Atendimento online</p>
+        <p class="hero__especialidade">
+          <span>OAB/DF 27.389 · Brasília ·</span>
+          <span>Atendimento online</span>
+        </p>
         <h1 class="hero__titulo">{hero.titulo}</h1>
         {hero.paragrafos.map((p) => <p class="hero__frase">{p}</p>)}
         {
@@ -180,6 +184,39 @@ const artigos = juntarArtigos(dados.blog, marca)
       </div>
     </div>
   </section>
+
+  {
+    parcerias.length > 0 && (
+      <section class="secao" id="parcerias">
+        <div class="envoltorio">
+          <header class="secao__cabeca">
+            <p class="secao__olho">Escritório</p>
+            <h2 class="secao__titulo">Parcerias</h2>
+          </header>
+          <div class="grade-parcerias">
+            {parcerias.map((parceiro) => {
+              const foto = urlMidiaVitrine(parceiro.foto)
+              const link = parceiro.link?.startsWith('https://') ? parceiro.link : ''
+              return (
+                <article class="card-parceria">
+                  {foto && <img src={foto} alt={parceiro.foto?.alt || ''} width="96" height="96" loading="lazy" decoding="async" />}
+                  <h3>{parceiro.nome}</h3>
+                  {parceiro.atuacao && <p class="card-parceria__atuacao">{parceiro.atuacao}</p>}
+                  {parceiro.registro && <p class="card-parceria__registro">{parceiro.registro}</p>}
+                  {parceiro.texto && <p>{parceiro.texto}</p>}
+                  {link && (
+                    <a class="card-area__link" href={link} target="_blank" rel="noopener noreferrer">
+                      Conhecer
+                    </a>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   <section class="secao secao--superficie" id="conteudo">
     <div class="envoltorio">

@@ -78,6 +78,20 @@ export type Vitrine = {
     texto: string
     ordem?: number
   }>
+  parcerias?: Array<{
+    id: string
+    nome: string
+    atuacao?: string
+    registro?: string
+    texto?: string
+    link?: string
+    ordem?: number
+    foto?: {
+      url?: string
+      alt?: string
+      fontesAoVivo?: { base?: { src: string }; computador?: { src: string } }
+    }
+  }>
   blog?: Array<{
     id: string
     titulo: string
