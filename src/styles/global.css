@@ -1718,9 +1718,9 @@ body {
 .hero--foto .hero__media::after {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--marrom) 46%, transparent),
-    color-mix(in srgb, var(--marrom) 68%, transparent) 42%,
-    color-mix(in srgb, var(--marrom) 74%, transparent)
+    color-mix(in srgb, var(--marrom) 72%, transparent),
+    color-mix(in srgb, var(--marrom) 84%, transparent) 46%,
+    color-mix(in srgb, var(--marrom) 88%, transparent)
   );
 }
 
@@ -1728,9 +1728,10 @@ body {
   .hero--foto .hero__media::after {
     background: linear-gradient(
       100deg,
-      color-mix(in srgb, var(--marrom) 78%, transparent) 0%,
-      color-mix(in srgb, var(--marrom) 46%, transparent) 34%,
-      color-mix(in srgb, var(--marrom) 12%, transparent) 62%,
+      color-mix(in srgb, var(--marrom) 92%, transparent) 0%,
+      color-mix(in srgb, var(--marrom) 88%, transparent) 34%,
+      color-mix(in srgb, var(--marrom) 62%, transparent) 56%,
+      color-mix(in srgb, var(--marrom) 22%, transparent) 74%,
       transparent 100%
     );
   }
@@ -1745,7 +1746,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: var(--ouro);
+  color: #f3e6cf;
   letter-spacing: 0.18em;
   font-size: 0.72rem;
 }
@@ -1766,11 +1767,18 @@ body {
   max-width: 12em;
 }
 
+.hero--foto .hero__titulo,
+.hero--foto .hero__frase,
+.hero--foto .hero__cta-apoio,
+.hero--foto .hero__especialidade {
+  text-shadow: 0 1px 16px color-mix(in srgb, #140e0a 55%, transparent);
+}
+
 .hero--foto .hero__frase {
   max-width: 34rem;
   font-size: 1.05rem;
   line-height: 1.6;
-  color: color-mix(in srgb, var(--creme) 88%, transparent);
+  color: var(--creme);
 }
 
 .hero__cta-apoio {
@@ -2065,4 +2073,115 @@ body {
   text-transform: uppercase;
   font-weight: 600;
   color: var(--ouro-texto);
+}
+
+.consentimento {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: none;
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem 1.25rem 1.15rem;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ouro) 65%, transparent);
+  background: #241c16;
+  color: var(--creme);
+  box-shadow: 0 -8px 28px color-mix(in srgb, #000 28%, transparent);
+}
+
+.consentimento__texto {
+  margin: 0.35rem 0 0;
+  color: var(--creme);
+  font-size: 0.95rem;
+}
+
+.consentimento__texto a {
+  color: #f3e6cf;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.consentimento .btn {
+  color: var(--creme);
+  background: transparent;
+  border-color: #f3e6cf;
+}
+
+.consentimento .btn[data-consentir='aceito'] {
+  background: var(--creme);
+  color: var(--marrom);
+  border-color: var(--creme);
+}
+
+.consentimento .btn[data-consentir='aceito']:hover {
+  background: #f3e6cf;
+  color: var(--marrom);
+}
+
+.consentimento .btn[data-consentir='recusado']:hover {
+  background: color-mix(in srgb, var(--creme) 12%, transparent);
+  color: var(--creme);
+}
+
+@media (width >= 52rem) {
+  .consentimento {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 2rem;
+    padding: 0.95rem 2rem;
+  }
+
+  .consentimento__texto {
+    margin: 0.15rem 0 0;
+  }
+
+  .consentimento__acoes {
+    grid-template-columns: auto auto;
+  }
+
+  .consentimento__acoes .btn {
+    width: auto;
+    min-width: 8.5rem;
+  }
+}
+
+.consentimento[hidden] {
+  display: none;
+}
+
+body:has([data-consentimento]:not([hidden])) .hero--foto {
+  padding-bottom: 13rem;
+}
+
+body:has([data-consentimento]:not([hidden])) .flutuante-wa,
+body:has([data-consentimento]:not([hidden])) .flutuante-topo {
+  bottom: 8.75rem;
+}
+
+@media (width < 52rem) {
+  .hero--foto .hero__conteudo {
+    gap: 0.7rem;
+    padding-top: 1.75rem;
+  }
+
+  .hero--foto .hero__titulo {
+    font-size: clamp(2.15rem, 8.4vw, 2.65rem);
+  }
+}
+
+@media (width >= 52rem) {
+  .hero--foto .hero__conteudo {
+    padding-top: 2.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  body:has([data-consentimento]:not([hidden])) .hero--foto {
+    padding-bottom: 8.5rem;
+  }
+
+  body:has([data-consentimento]:not([hidden])) .flutuante-wa,
+  body:has([data-consentimento]:not([hidden])) .flutuante-topo {
+    bottom: 5.75rem;
+  }
 }
