@@ -21,6 +21,9 @@ importers:
       '@fontsource/source-sans-3':
         specifier: ^5.2.9
         version: 5.3.1
+      '@fontsource/source-serif-4':
+        specifier: 5.2.8
+        version: 5.2.8
       astro:
         specifier: ^7.4.12
         version: 7.4.12(esbuild@0.28.2)(yaml@2.9.1)
@@ -495,6 +498,9 @@ packages:
 
   '@fontsource/source-sans-3@5.3.1':
     resolution: {integrity: sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==}
+
+  '@fontsource/source-serif-4@5.2.8':
+    resolution: {integrity: sha512-Z8/igNA8UJ+QrFEaR2mk7oywizPSUuKhEurKpKpPnquKDOmCNAwBHYkIAyDtA91ZluiWf7jRcBl22d8pVagO6A==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2051,6 +2057,8 @@ snapshots:
   '@fontsource/cormorant-garamond@5.2.8': {}
 
   '@fontsource/source-sans-3@5.3.1': {}
+
+  '@fontsource/source-serif-4@5.2.8': {}
 
   '@img/colour@1.1.0': {}
 
