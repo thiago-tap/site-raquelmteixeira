@@ -14,7 +14,7 @@ export type AreaDef = {
   resolve: string[]
   etapas: Array<{ titulo: string; texto: string }>
   mensagemWhatsapp: string
-  /** A Raquel pediu página própria só para família, trânsito e TEA. */
+  /** Página própria. A lista de assuntos fica nessa página, não no card da home. */
   temPagina: boolean
   ordem: number
 }
@@ -28,10 +28,15 @@ export const areas: AreaDef[] = [
     rota: '/familia-e-sucessoes/',
     nome: 'Direito de Família e Sucessões',
     aliases: ['Família', 'Família e sucessões', 'Inventário', 'Sucessões', 'familia-e-sucessoes'],
-    resumo: 'Ação de alimentos, divórcio, união estável e inventário, com documentos e etapas à vista.',
-    headline: 'Alimentos, divórcio, união estável e inventário',
-    apoio: 'Família e patrimônio no mesmo caso pedem organização de pessoas, papéis e prazos.',
-    resolve: ['Ação de alimentos', 'Divórcio', 'União estável', 'Inventário'],
+    resumo: 'Pensão alimentícia, divórcio consensual, união estável e inventário.',
+    headline: 'Pensão, divórcio, união estável e inventário',
+    apoio: 'Fixação, revisão e exoneração de alimentos, divórcio consensual, união estável e inventário.',
+    resolve: [
+      'Pensão alimentícia (fixação, revisão e exoneração)',
+      'Divórcio consensual',
+      'Reconhecimento e dissolução de união estável',
+      'Inventário judicial e extrajudicial',
+    ],
     etapas: [
       {
         titulo: 'O caso',
@@ -55,20 +60,16 @@ export const areas: AreaDef[] = [
     rota: '/transito/',
     nome: 'Direito de Trânsito',
     aliases: ['Trânsito', 'Direito de trânsito', 'Direito de Trânsito', 'transito'],
-    resumo:
-      'Defesas administrativas, CNH e outros pedidos de trânsito, com a defesa organizada desde o início.',
-    headline: 'CNH, multas e pontos com o próximo passo definido',
-    apoio:
-      'Uma notificação de trânsito tem prazo. O trabalho começa por ler o auto e ver qual recurso ou pedido cabe.',
+    resumo: 'Multas, CNH, usucapião e renúncia à propriedade de veículos.',
+    headline: 'Multas, CNH e propriedade de veículos',
+    apoio: 'Defesa de multa, suspensão ou cassação da CNH, usucapião e renúncia de veículos.',
     resolve: [
-      'Defesas administrativas de multas de trânsito',
-      'Suspensão e/ou cassação de CNH',
+      'Defesas e recursos administrativos contra multas de trânsito',
+      'Suspensão do direito de dirigir',
+      'Cassação da Carteira Nacional de Habilitação (CNH)',
       'Excesso de pontos na CNH',
-      'Cancelamento de CNH provisória',
-      'Lei Seca (bafômetro)',
       'Usucapião de veículos',
-      'Renúncia de propriedade',
-      'Dentre outros',
+      'Renúncia à propriedade de veículos',
     ],
     etapas: [
       {
@@ -93,19 +94,18 @@ export const areas: AreaDef[] = [
     rota: '/tea-e-pcd/',
     nome: 'Direito das Pessoas com TEA e PCD',
     aliases: ['TEA e PCD', 'TEA', 'PCD', 'Direito das pessoas com TEA e PCD', 'tea-e-pcd'],
-    resumo:
-      'Saúde, educação e documentos de pessoas com TEA e deficiência, com o caminho explicado em cada etapa.',
-    headline: 'Direitos de pessoas com TEA e PCD, com clareza',
-    apoio:
-      'Do diagnóstico aos benefícios, o pedido fica mais seguro quando alguém organiza o que a lei garante e quais documentos entram.',
+    resumo: 'Saúde, educação inclusiva, CIPTEA, passe livre e vaga reservada.',
+    headline: 'Saúde, educação e documentos de pessoas com TEA e PCD',
+    apoio: 'Tratamentos, plano de saúde, escola, CIPTEA, passe livre e vaga reservada.',
     resolve: [
-      'Saúde',
-      'Educação',
+      'Direito à saúde e ao acesso a tratamentos e terapias',
+      'Negativas de cobertura pelos planos de saúde',
+      'Direito à educação inclusiva',
+      'Acompanhamento e suporte especializado no ambiente escolar',
       'Atendimento prioritário',
       'Passe livre',
-      'Carteira de Identificação (CIPTEA)',
-      'Vaga prioritária em estacionamentos',
-      'Dentre outros',
+      'Carteira de Identificação da Pessoa com Transtorno do Espectro Autista (CIPTEA)',
+      'Credencial para utilização de vagas reservadas em estacionamentos',
     ],
     etapas: [
       {
@@ -130,14 +130,20 @@ export const areas: AreaDef[] = [
     rota: '/consumidor/',
     nome: 'Direito do Consumidor',
     aliases: ['Consumidor', 'Direito do consumidor', 'Direito do Consumidor', 'consumidor'],
-    resumo: 'Danos morais em cobrança de cartão e empréstimo consignado não solicitado.',
-    headline: 'Danos morais em cartão e consignado',
-    apoio: 'Cobrança indevida de cartão ou consignado não solicitado pede leitura do que dá para pedir.',
-    resolve: ['Danos morais (cartão e consignado)'],
+    resumo: 'Consignado não contratado, cobrança indevida e negativação.',
+    headline: 'Consignado, cobrança indevida e negativação',
+    apoio: 'Empréstimo não contratado, cobrança indevida, negativação e restituição de valores.',
+    resolve: [
+      'Empréstimos consignados não contratados',
+      'Cobranças indevidas',
+      'Negativação indevida',
+      'Restituição de valores cobrados indevidamente',
+      'Indenização por danos materiais e morais',
+    ],
     etapas: [
       {
         titulo: 'O que aconteceu',
-        texto: 'Você conta a cobrança e envia o que já tem em mãos.',
+        texto: 'Você conta a cobrança, o empréstimo ou a negativação e envia o que já tem em mãos.',
       },
       {
         titulo: 'Análise',
@@ -149,7 +155,7 @@ export const areas: AreaDef[] = [
       },
     ],
     mensagemWhatsapp: msg('Direito do consumidor'),
-    temPagina: false,
+    temPagina: true,
     ordem: 4,
   },
 ]

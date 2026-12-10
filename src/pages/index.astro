@@ -52,6 +52,7 @@ const artigos = juntarArtigos(dados.blog, marca)
           <span>Atendimento online</span>
         </p>
         <h1 class="hero__titulo">{hero.titulo}</h1>
+        <p class="hero__areas">{hero.areas}</p>
         {hero.paragrafos.map((p) => <p class="hero__frase">{p}</p>)}
         {
           whatsapp && (
@@ -79,18 +80,9 @@ const artigos = juntarArtigos(dados.blog, marca)
             <a class="card-area" href={area.temPagina ? area.rota : '/#contato'}>
               <Icone nome={iconeDaArea[area.slug]} />
               <h3 class="card-area__nome">{area.nome}</h3>
-              {
-                area.paragrafos?.length ? (
-                  area.paragrafos.map((p) => <p class="card-area__resumo">{p}</p>)
-                ) : (
-                  <ul class="lista-area">
-                    {area.resolve.map((item) => <li>{item}</li>)}
-                  </ul>
-                )
-              }
+              <p class="card-area__resumo">{area.resumo}</p>
               <span class="card-area__link">
-                {area.temPagina ? 'Conhecer esta área' : 'Falar no WhatsApp'}{' '}
-                <span aria-hidden="true">→</span>
+                Conhecer esta área <span aria-hidden="true">→</span>
               </span>
             </a>
           ))

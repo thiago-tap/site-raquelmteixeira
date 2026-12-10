@@ -13,14 +13,16 @@ export function linkWhatsappExtra(): string {
 }
 
 export const hero = {
-  titulo: 'Família, trânsito, TEA e PCD e Consumidor',
+  titulo: 'Seus direitos merecem atenção. Suas dúvidas merecem respostas.',
+  areas:
+    'Direito de Família | Direito de Trânsito | Direitos das Pessoas com TEA e PCD | Direito do Consumidor',
   paragrafos: [
-    'Precisa de orientação e tem dúvidas sobre os seus direitos? Não fique mais na incerteza!',
-    'Converse com quem acompanha o caso com clareza, do primeiro contato à conclusão.',
-    'Nossa missão é encontrar a melhor solução jurídica para você.',
+    'Enfrentar questões jurídicas pode gerar dúvidas, insegurança e preocupação.',
+    'Oferecemos orientação jurídica clara, atendimento humanizado e acompanhamento individualizado, do primeiro contato à conclusão do caso.',
+    'Nosso compromisso é compreender suas necessidades e buscar soluções jurídicas adequadas à sua realidade, com ética, responsabilidade e transparência.',
   ],
   ctaTitulo: 'Atendimento personalizado',
-  ctaApoio: 'Entre em contato agora mesmo!',
+  ctaApoio: 'Entre em contato e saiba como podemos ajudar.',
   ctaBotao: 'Falar no WhatsApp',
 }
 
@@ -34,8 +36,9 @@ export const quemSou = {
   titulo: 'Quem Sou',
   nome: 'Raquel Moreira Teixeira',
   paragrafos: [
-    'Advogada inscrita na OAB/DF sob o nº 27.389, com atuação em Direito de Família e Sucessões, Direito de Trânsito e na defesa dos direitos das Pessoas com Transtorno do Espectro Autista (TEA) e das Pessoas com Deficiência (PCD). Sua atuação profissional é pautada pela ética, responsabilidade, excelência técnica e compromisso com a justiça, aliando conhecimento jurídico, visão estratégica e atendimento humanizado à busca de soluções personalizadas para a defesa dos direitos e interesses de seus clientes.',
-    'Especialista em Direito do Trabalho, Direito Administrativo e Direito Administrativo Disciplinar.',
+    'Advogada inscrita na OAB/DF sob o nº 27.389, com atuação nas áreas de Direito de Família e Sucessões, Direito de Trânsito, Direito do Consumidor e na defesa dos direitos das pessoas com Transtorno do Espectro Autista (TEA) e das pessoas com deficiência (PCD).',
+    'Possui especializações em Direito do Trabalho, Direito Administrativo e Direito Administrativo Disciplinar.',
+    'Sua atuação profissional é pautada pela ética, responsabilidade e excelência técnica, aliando conhecimento jurídico, visão estratégica e atendimento humanizado à busca de soluções jurídicas personalizadas, com respeito às necessidades e particularidades de cada cliente.',
   ],
 }
 

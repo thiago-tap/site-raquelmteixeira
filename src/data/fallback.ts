@@ -100,7 +100,7 @@ export const fallback: Vitrine = {
       id: 'tea',
       pergunta: 'Quais direitos de TEA e PCD você acompanha?',
       resposta:
-        'Saúde, educação, atendimento prioritário, passe livre, Carteira de Identificação (CIPTEA), vaga prioritária em estacionamentos e outros direitos previstos em lei. O caso concreto define o pedido.',
+        'Saúde e tratamentos, negativas de plano de saúde, educação inclusiva, atendimento prioritário, passe livre, CIPTEA e credencial de vaga reservada.',
       ordem: 2,
     },
     {
@@ -113,7 +113,8 @@ export const fallback: Vitrine = {
     {
       id: 'familia',
       pergunta: 'Quais assuntos de família você acompanha?',
-      resposta: 'Ação de alimentos, divórcio, união estável e inventário.',
+      resposta:
+        'Pensão alimentícia (fixação, revisão e exoneração), divórcio consensual, reconhecimento e dissolução de união estável, e inventário judicial e extrajudicial.',
       ordem: 4,
     },
     {
@@ -135,7 +136,12 @@ export const fallback: Vitrine = {
       chamada: 'Família e sucessões',
       mensagemWhatsapp:
         'Olá, Dra. Raquel! Vi no site a área de Família e sucessões e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Ação de alimentos', 'Divórcio', 'União estável', 'Inventário'],
+      itens: [
+        'Pensão alimentícia (fixação, revisão e exoneração)',
+        'Divórcio consensual',
+        'Reconhecimento e dissolução de união estável',
+        'Inventário judicial e extrajudicial',
+      ],
       destaque: true,
       selo: 'Família',
     },
@@ -149,7 +155,14 @@ export const fallback: Vitrine = {
       chamada: 'Defesa e recursos de trânsito',
       mensagemWhatsapp:
         'Olá, Dra. Raquel! Vi no site a área de Direito de trânsito e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Defesas administrativas', 'Suspensão e cassação', 'Pontos e CNH provisória'],
+      itens: [
+        'Defesas e recursos administrativos contra multas de trânsito',
+        'Suspensão do direito de dirigir',
+        'Cassação da Carteira Nacional de Habilitação (CNH)',
+        'Excesso de pontos na CNH',
+        'Usucapião de veículos',
+        'Renúncia à propriedade de veículos',
+      ],
       destaque: false,
       selo: 'Trânsito',
     },
@@ -163,7 +176,16 @@ export const fallback: Vitrine = {
       chamada: 'Direitos de pessoas com TEA e deficiência',
       mensagemWhatsapp:
         'Olá, Dra. Raquel! Vi no site a área de TEA e PCD e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Saúde e educação', 'CIPTEA e passe livre', 'Atendimento e vaga prioritária'],
+      itens: [
+        'Direito à saúde e ao acesso a tratamentos e terapias',
+        'Negativas de cobertura pelos planos de saúde',
+        'Direito à educação inclusiva',
+        'Acompanhamento e suporte especializado no ambiente escolar',
+        'Atendimento prioritário',
+        'Passe livre',
+        'Carteira de Identificação da Pessoa com Transtorno do Espectro Autista (CIPTEA)',
+        'Credencial para utilização de vagas reservadas em estacionamentos',
+      ],
       destaque: false,
       selo: 'TEA e PCD',
     },
@@ -173,11 +195,17 @@ export const fallback: Vitrine = {
       ordem: 4,
       preco: 0,
       sobConsulta: true,
-      cobertura: 'Cartão e consignado',
-      chamada: 'Danos morais',
+      cobertura: 'Consignado, cobrança e negativação',
+      chamada: 'Direito do consumidor',
       mensagemWhatsapp:
         'Olá, Dra. Raquel! Vi no site a área de Direito do consumidor e gostaria de entender o próximo passo no meu caso.',
-      itens: ['Danos morais (cartão e consignado)'],
+      itens: [
+        'Empréstimos consignados não contratados',
+        'Cobranças indevidas',
+        'Negativação indevida',
+        'Restituição de valores cobrados indevidamente',
+        'Indenização por danos materiais e morais',
+      ],
       destaque: false,
       selo: 'Consumidor',
     },
