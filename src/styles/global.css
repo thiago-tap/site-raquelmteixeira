@@ -994,20 +994,21 @@ picture.sobre-retrato img {
 }
 
 .lista-resolve li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
   padding: 0.95rem 0;
   border-bottom: 1px solid var(--linha);
   color: var(--texto-suave);
-  padding-left: 1.35rem;
-  position: relative;
 }
 
 .lista-resolve li::before {
   content: '';
-  position: absolute;
-  left: 0;
-  top: 1.35rem;
-  width: 0.55rem;
+  flex: none;
+  width: 0.7rem;
   height: 1px;
+  margin-top: calc((1.65em - 1px) / 2);
+  margin-top: calc((1lh - 1px) / 2);
   background: var(--ouro);
 }
 
