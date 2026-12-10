@@ -1156,6 +1156,25 @@ picture.sobre-retrato img {
   color: color-mix(in srgb, var(--creme) 70%, transparent);
 }
 
+.rodape__versiculo {
+  max-width: 36rem;
+  margin: 0.9rem auto 0;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--creme) 72%, transparent);
+}
+
+.rodape__versiculo cite {
+  font-family: var(--fonte-texto);
+  font-style: normal;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
 .rodape__linha {
   display: grid;
   justify-items: center;
@@ -1763,10 +1782,18 @@ body {
 .hero--foto .hero__titulo {
   font-family: 'Source Serif 4', 'Palatino Linotype', Palatino, Georgia, serif;
   font-weight: 500;
-  font-size: clamp(2.35rem, 4.6vw, 3.7rem);
-  line-height: 1.18;
+  font-size: clamp(2.15rem, 4vw, 3.15rem);
+  line-height: 1.16;
   letter-spacing: -0.012em;
-  max-width: 14em;
+  max-width: 16em;
+}
+
+.hero--foto .hero__areas {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #f3e6cf;
 }
 
 @media (width >= 52rem) {
@@ -1776,6 +1803,7 @@ body {
 }
 
 .hero--foto .hero__titulo,
+.hero--foto .hero__areas,
 .hero--foto .hero__frase,
 .hero--foto .hero__cta-apoio,
 .hero--foto .hero__especialidade {
