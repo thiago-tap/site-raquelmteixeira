@@ -71,9 +71,9 @@ const temParcerias = (dados.parcerias?.length ?? 0) > 0
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary_large_image" />
     <title>{tituloCompleto}</title>
-    <link rel="icon" href="https://raquelmteixeira.adv.br/wp-content/uploads/2024/05/cropped-Logo-150x150.png" type="image/png" />
-    <link rel="apple-touch-icon" href="https://raquelmteixeira.adv.br/wp-content/uploads/2024/05/cropped-Logo-150x150.png" />
-    <meta property="og:image" content="https://raquelmteixeira.adv.br/wp-content/uploads/2024/05/cropped-Logo-150x150.png" />
+    <link rel="icon" href="/marca.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/marca.png" />
+    <meta property="og:image" content={siteUrl ? `${siteUrl}/marca.png` : '/marca.png'} />
     <slot name="head" />
     <TagsGoogle onde="head" gaId={gaId} gtmId={gtmId} />
     <script is:inline>
