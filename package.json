@@ -11,15 +11,15 @@
     "preview": "astro preview --host 127.0.0.1 --port 4321"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.8",
+    "@astrojs/cloudflare": "^14.4.11",
     "@fontsource/cormorant-garamond": "5.2.8",
     "@fontsource/source-sans-3": "^5.2.9",
     "@fontsource/source-serif-4": "5.2.8",
-    "astro": "^7.4.12"
+    "astro": "^7.5.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
-    "wrangler": "4.162.0"
+    "wrangler": "4.171.0"
   },
   "engines": {
     "node": ">=24"
@@ -33,7 +33,10 @@
     ],
     "overrides": {
       "undici@^7": "7.30.2",
-      "undici@^8": "8.12.4"
+      "undici@^8": "8.12.4",
+      "ws": "8.23.1",
+      "cross-spawn": "7.1.2",
+      "css-what": "8.1.0"
     }
   }
 }
