@@ -150,6 +150,19 @@ async function guardarVitrineNoCache(url: string, dados: Vitrine): Promise<void>
   }
 }
 
+const GA4 = /^G-[A-Z0-9]+$/
+const GTM = /^GTM-[A-Z0-9]+$/
+
+/** ID do painel, se for válido. Vazio ou inválido não apaga o padrão do site. */
+function analyticsMesclado(dados: Vitrine): { gaId: string; gtmId: string } {
+  const gaPainel = dados.analytics?.gaId?.trim() || ''
+  const gtmPainel = dados.analytics?.gtmId?.trim() || ''
+  return {
+    gaId: GA4.test(gaPainel) ? gaPainel : fallback.analytics?.gaId || '',
+    gtmId: GTM.test(gtmPainel) ? gtmPainel : '',
+  }
+}
+
 function aindaSeedFotografo(dados: Vitrine): boolean {
   const texto = `${dados.identidade?.especialidade || ''} ${dados.inicio?.especialidade || ''} ${dados.sobre?.resumo || ''}`
   return /fotografia|fotógrafo|fotografa/i.test(texto)
@@ -198,11 +211,12 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
       instagram: { ...fallback.contato?.instagram, ...dados.contato?.instagram },
       email: dados.contato?.email || fallback.contato?.email,
     },
+    analytics: analyticsMesclado(dados),
   }
 }
 
 export async function buscarVitrine(): Promise<Vitrine> {
-  const url = typeof import.meta.env.SITE_VITRINE_URL === 'string' ? import.meta.env.SITE_VITRINE_URL : ''
+  const url = urlDaVitrine()
   if (!url) return fallback
 
   const emCache = await vitrineDoCache(url)
@@ -233,8 +247,11 @@ export type ArtigoRemoto = {
   corpo: string
 }
 
+const VITRINE_PADRAO = 'https://painel.estudiosites.com.br/api/site-vitrine/raquelmteixeira'
+
 function urlDaVitrine(): string {
-  return typeof import.meta.env.SITE_VITRINE_URL === 'string' ? import.meta.env.SITE_VITRINE_URL : ''
+  const definida = typeof import.meta.env.SITE_VITRINE_URL === 'string' ? import.meta.env.SITE_VITRINE_URL.trim() : ''
+  return definida || VITRINE_PADRAO
 }
 
 /** Corpo público. 404 vira null (cai no texto do repositório). Falha de rede não inventa texto. */

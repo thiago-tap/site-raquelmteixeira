@@ -18,7 +18,7 @@ export const fallback: Vitrine = {
       'Advogada em Brasília, OAB/DF 27.389. Família e sucessões, trânsito, direitos de pessoas com TEA e PCD, e consumidor. Atendimento somente online.',
     tituloSeo: 'Raquel Moreira Teixeira | Advogada OAB/DF',
   },
-  analytics: { gaId: '', gtmId: 'GTM-WN3MJJZC' },
+  analytics: { gaId: 'G-J11DSX7DFB', gtmId: '' },
   inicio: {
     especialidade: 'Advogada em Brasília · OAB/DF 27.389',
     frase: 'Família, trânsito, TEA e PCD e consumidor. Atendimento somente online.',
