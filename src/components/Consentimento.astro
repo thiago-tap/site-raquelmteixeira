@@ -22,6 +22,8 @@ const ativo = Boolean(gaId || gtmId)
       aria-labelledby="consentimento-titulo"
       aria-describedby="consentimento-texto"
       data-consentimento
+      data-ga={gaId}
+      data-gtm={gtmId}
       hidden
     >
       <p id="consentimento-titulo" class="consentimento__rotulo">Privacidade</p>
@@ -118,6 +120,26 @@ const ativo = Boolean(gaId || gtmId)
         if (salvo === 'aceito') aplicar('aceito', { persistir: false })
         else if (salvo === 'recusado') aplicar('recusado', { persistir: false })
         else aplicar(null, { persistir: false })
+
+        const ga = aviso.dataset.ga || ''
+        const gtm = aviso.dataset.gtm || ''
+        document.addEventListener('click', (evento) => {
+          const alvo = (evento.target as Element | null)?.closest<HTMLElement>('[data-evento]')
+          if (!alvo?.dataset.evento) return
+          let escolha: string | null = null
+          try {
+            escolha = localStorage.getItem(CHAVE)
+          } catch {
+            escolha = null
+          }
+          if (escolha !== 'aceito') return
+          const origem = alvo.dataset.origem || ''
+          const parametros = origem ? { origem } : {}
+          for (const nome of alvo.dataset.evento.split(/\s+/).filter(Boolean)) {
+            if (gtm) window.dataLayer?.push({ event: nome, ...parametros })
+            if (ga) window.gtag?.('event', nome, parametros)
+          }
+        })
       }
     </script>
   ) : null

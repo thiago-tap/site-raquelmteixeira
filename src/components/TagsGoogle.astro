@@ -1,8 +1,8 @@
 ---
 /**
  * GA4 / GTM com Consent Mode.
- * Rede só sobe após aceite (LGPD). Se GTM e GA4 estiverem ambos preenchidos,
- * usa só o GTM para evitar pageview duplicado.
+ * A rede só sobe após o aceite (LGPD). GA4 e GTM são independentes:
+ * um GTM vazio ou ausente não impede o gtag.
  */
 type Props = {
   onde: 'head' | 'body'
@@ -12,9 +12,7 @@ type Props = {
 
 const { onde, gaId: gaBruto = '', gtmId: gtmBruto = '' } = Astro.props
 const gtmId = /^GTM-[A-Z0-9]+$/.test(gtmBruto) ? gtmBruto : ''
-const gaIdBruto = /^G-[A-Z0-9]+$/.test(gaBruto) ? gaBruto : ''
-/** Com GTM ativo, o container cuida do GA4 — evita contagem dupla. */
-const gaId = gtmId ? '' : gaIdBruto
+const gaId = /^G-[A-Z0-9]+$/.test(gaBruto) ? gaBruto : ''
 const ativo = Boolean(gaId || gtmId)
 const chave = JSON.stringify('raquel-consentimento-analytics')
 const gaJson = JSON.stringify(gaId)
