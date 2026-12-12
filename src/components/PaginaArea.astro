@@ -22,11 +22,12 @@ if (!area) throw new Error(`Área não encontrada: ${slug}`)
 const whatsapp = linkWhatsapp(dados, area.mensagemWhatsapp)
 const outras = lista.filter((a) => a.slug !== area.slug)
 const processo = area.etapas
+const descricao = `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
 ---
 
 <Base
   titulo={`${area.nome} — ${marca}`}
-  descricao={area.resumo}
+  descricao={descricao}
   dados={dados}
   whatsapp={whatsapp}
   canonicalPath={area.rota}

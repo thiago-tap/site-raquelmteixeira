@@ -1,20 +1,10 @@
+import { origemCanonica } from './dominio'
+
 export type ItemDoSitemap = { caminho: string; lastmod?: string }
 
-function origemDe(valor: string | undefined): string | undefined {
-  const texto = valor?.trim()
-  if (!texto) return undefined
-  try {
-    const url = new URL(texto)
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined
-    return url.origin
-  } catch {
-    return undefined
-  }
-}
-
-/** Domínio do painel quando existe; senão o host em que o Google pediu o arquivo. */
-export function origemPublica(urlDoTenant: string | undefined, origemDoPedido: string): string {
-  return origemDe(urlDoTenant) || origemDe(origemDoPedido) || origemDoPedido.replace(/\/+$/, '')
+/** Sempre o domínio próprio, mesmo se o Google pedir o arquivo no workers.dev. */
+export function origemPublica(urlDoTenant: string | undefined, _origemDoPedido: string): string {
+  return origemCanonica(urlDoTenant)
 }
 
 function escapar(texto: string): string {
