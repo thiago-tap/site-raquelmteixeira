@@ -15,7 +15,7 @@ import TagsGoogle from '../components/TagsGoogle.astro'
 import { avisoRodape, linkWhatsappExtra, linkedin as linkedinLegado, whatsappExtra } from '../data/legado'
 import { origemCanonica } from '../lib/dominio'
 import type { Vitrine } from '../lib/vitrine'
-import { areasPublicadas, linkWhatsappNumero, marcaDoSite, urlMidiaVitrine } from '../lib/vitrine'
+import { areasPublicadas, marcaDoSite, urlMidiaVitrine, whatsappAdicionalVisivel } from '../lib/vitrine'
 
 type Props = {
   titulo: string
@@ -64,11 +64,9 @@ const areasNav = areasPublicadas(dados).map((area) => ({
   nome: area.rotuloMenu,
   rota: area.temPagina ? area.rota : '/#contato',
 }))
-const adicional = dados.contato?.whatsappAdicional
-const whatsappExtraHref = adicional?.numero
-  ? linkWhatsappNumero(adicional.numero, dados.contato?.whatsapp?.mensagem)
-  : linkWhatsappExtra()
-const whatsappExtraExibicao = adicional?.exibicao || adicional?.rotulo || whatsappExtra.exibicao
+const adicional = whatsappAdicionalVisivel(dados)
+const whatsappExtraHref = adicional?.href || linkWhatsappExtra()
+const whatsappExtraExibicao = adicional?.exibicao || whatsappExtra.exibicao
 const redesPainel = (dados.contato?.redes ?? []).flatMap((rede) => {
   const rotulo = rede.rotulo?.trim()
   const url = rede.url?.trim()

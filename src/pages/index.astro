@@ -23,20 +23,18 @@ import {
   areasPublicadas,
   buscarVitrine,
   linkWhatsapp,
-  linkWhatsappNumero,
   marcaDoSite,
   textoDoPainel,
   urlMidiaVitrine,
+  whatsappAdicionalVisivel,
 } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
 const whatsapp = linkWhatsapp(dados)
-const adicional = dados.contato?.whatsappAdicional
-const whatsappSecundario = adicional?.numero
-  ? linkWhatsappNumero(adicional.numero, dados.contato?.whatsapp?.mensagem)
-  : linkWhatsappExtra()
-const whatsappSecundarioExibicao = adicional?.exibicao || adicional?.rotulo || whatsappExtra.exibicao
+const adicional = whatsappAdicionalVisivel(dados)
+const whatsappSecundario = adicional?.href || linkWhatsappExtra()
+const whatsappSecundarioExibicao = adicional?.exibicao || whatsappExtra.exibicao
 const areas = areasPublicadas(dados)
 const linhaAreas =
   areas.map((area) => area.nome).join(' | ') ===
@@ -72,13 +70,17 @@ function identificador(registro?: string) {
 const instagramJson = dados.contato?.instagram?.url?.startsWith('https://')
   ? dados.contato.instagram.url
   : 'https://www.instagram.com/raquelmteixeira_adv/'
+const redesJson = (dados.contato?.redes ?? [])
+  .map((rede) => rede.url)
+  .filter((url): url is string => Boolean(url?.startsWith('https://')))
+const temLinkedinNoPainel = redesJson.some((url) => /linkedin\.com/i.test(url))
 const sameAs = [
   ...new Set(
     [
       instagramJson,
-      ...(dados.contato?.redes ?? []).map((rede) => rede.url).filter((url) => url?.startsWith('https://')),
-      'https://www.linkedin.com/in/raquel-moreira-teixeira-69a9a353/',
-    ].filter((url): url is string => Boolean(url)),
+      ...redesJson,
+      ...(temLinkedinNoPainel ? [] : ['https://www.linkedin.com/in/raquel-moreira-teixeira-69a9a353/']),
+    ],
   ),
 ]
 const enderecoPainel = dados.contato?.endereco
@@ -450,16 +452,20 @@ const esquema = {
               >
                 {dados.contato.whatsapp.exibicao}
               </a>
-              {' · '}
-              <a
-                href={whatsappSecundario}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-evento="clique_whatsapp"
-                data-origem="contato"
-              >
-                {whatsappSecundarioExibicao}
-              </a>
+              {whatsappSecundario ? (
+                <>
+                  {' · '}
+                  <a
+                    href={whatsappSecundario}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-evento="clique_whatsapp"
+                    data-origem="contato"
+                  >
+                    {whatsappSecundarioExibicao}
+                  </a>
+                </>
+              ) : null}
             </p>
           )
         }

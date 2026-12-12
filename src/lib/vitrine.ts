@@ -3,6 +3,7 @@ import { areaPorPacoteNome, areaPorSlug, areas, type AreaDef } from './areas'
 
 /** Subconjunto do JSON público GET /api/site-vitrine/:slug */
 export type Vitrine = {
+  geradoEm?: string
   tenant?: { slug?: string; nome?: string; url?: string }
   identidade?: {
     nome?: string
@@ -150,10 +151,20 @@ async function vitrineDoCache(url: string): Promise<Vitrine | null> {
   }
 }
 
+function instanteDaVitrine(valor: string | undefined): number | undefined {
+  if (!valor) return undefined
+  const instante = Date.parse(valor)
+  return Number.isFinite(instante) ? instante : undefined
+}
+
 async function guardarVitrineNoCache(url: string, dados: Vitrine): Promise<void> {
   const cache = cacheDoWorker()
   if (!cache) return
   try {
+    const guardado = await vitrineDoCache(url)
+    const novo = instanteDaVitrine(dados.geradoEm)
+    const atual = instanteDaVitrine(guardado?.geradoEm)
+    if (novo !== undefined && atual !== undefined && novo < atual) return
     await cache.put(
       new Request(url),
       new Response(JSON.stringify(dados), {
@@ -213,7 +224,32 @@ function textoOu(valor: unknown, exatos: readonly string[], reserva: string | un
 }
 
 function pacoteDeSemente(nome: string | undefined): boolean {
-  return (nome || '').trim() === SEMENTES.pacote
+  return (nome || '').trim().toLowerCase() === SEMENTES.pacote.toLowerCase()
+}
+
+function pacoteEmpacotado(pacote: NonNullable<Vitrine['pacotes']>[number]): boolean {
+  const reserva = fallback.pacotes?.find((item) => item.id === pacote.id)
+  if (!reserva || reserva.nome.trim().toLowerCase() !== pacote.nome.trim().toLowerCase()) return false
+  const itens = (lista: string[] | undefined) => (lista ?? []).map((item) => item.trim()).filter(Boolean).join('\n')
+  return (
+    (pacote.cobertura || '').trim() === (reserva.cobertura || '').trim() &&
+    (pacote.chamada || '').trim() === (reserva.chamada || '').trim() &&
+    (pacote.mensagemWhatsapp || '').trim() === (reserva.mensagemWhatsapp || '').trim() &&
+    !pacote.apoio?.trim() &&
+    !pacote.descricao?.trim() &&
+    !(pacote.etapas ?? []).some((etapa) => etapa.titulo?.trim() && etapa.texto?.trim()) &&
+    itens(pacote.itens) === itens(reserva.itens)
+  )
+}
+
+function enderecoDoPainel(endereco: NonNullable<Vitrine['contato']>['endereco']) {
+  const linha = endereco?.linha?.trim() || undefined
+  const complemento = endereco?.complemento?.trim() || undefined
+  const cidade = endereco?.cidade?.trim() || undefined
+  const uf = endereco?.uf?.trim() || undefined
+  const cep = endereco?.cep?.trim() || undefined
+  if (!linha && !complemento && !cidade && !uf && !cep) return undefined
+  return { linha, complemento, cidade, uf, cep }
 }
 
 export function mesclarComFallback(dados: Vitrine): Vitrine {
@@ -283,15 +319,7 @@ export function mesclarComFallback(dados: Vitrine): Vitrine {
       redes: (dados.contato?.redes ?? [])
         .map((rede) => ({ rotulo: rede.rotulo?.trim() ?? '', url: rede.url?.trim() ?? '' }))
         .filter((rede) => rede.rotulo && rede.url.startsWith('https://')),
-      endereco: dados.contato?.endereco?.linha?.trim()
-        ? {
-            linha: dados.contato.endereco.linha.trim(),
-            complemento: dados.contato.endereco.complemento?.trim() || undefined,
-            cidade: dados.contato.endereco.cidade?.trim() || undefined,
-            uf: dados.contato.endereco.uf?.trim() || undefined,
-            cep: dados.contato.endereco.cep?.trim() || undefined,
-          }
-        : undefined,
+      endereco: enderecoDoPainel(dados.contato?.endereco),
     },
     rodape: {
       aviso: dados.rodape?.aviso?.trim() || undefined,
@@ -454,6 +482,20 @@ function deAreaEstatica(area: AreaDef, pacoteId?: string): AreaPublica {
   }
 }
 
+function coberturaPropria(
+  pacote: { id?: string; nome?: string; cobertura?: string },
+  estatica?: AreaDef,
+): string | undefined {
+  const cobertura = pacote.cobertura?.trim()
+  if (!cobertura) return undefined
+  const reserva = fallback.pacotes?.find(
+    (item) => item.id === pacote.id || item.nome.trim().toLowerCase() === (pacote.nome || '').trim().toLowerCase(),
+  )
+  if (reserva && cobertura === reserva.cobertura?.trim()) return undefined
+  if (estatica && (cobertura === estatica.resumo || cobertura === estatica.apoio)) return undefined
+  return cobertura
+}
+
 function chamadaPropria(pacote: { nome?: string; chamada?: string }, estatica?: AreaDef): string | undefined {
   const chamada = pacote.chamada?.trim()
   if (!chamada) return undefined
@@ -470,11 +512,12 @@ function areaDoPacote(pacote: NonNullable<Vitrine['pacotes']>[number], indice: n
   const base = estatica ? deAreaEstatica(estatica, pacote.id) : undefined
   const nome = pacote.nome?.trim() || base?.nome || 'Área'
   const chamada = chamadaPropria(pacote, estatica)
+  const cobertura = coberturaPropria(pacote, estatica)
   const descricao = pacote.descricao?.trim()
   const etapas = (pacote.etapas ?? [])
     .map((etapa) => ({ titulo: etapa.titulo?.trim() ?? '', texto: etapa.texto?.trim() ?? '' }))
     .filter((etapa) => etapa.titulo && etapa.texto)
-  const doPainel = Boolean(pacote.apoio?.trim() || descricao || etapas.length || chamada)
+  const doPainel = Boolean(pacote.apoio?.trim() || descricao || etapas.length || chamada || cobertura)
   if (base && !doPainel) {
     return {
       ...base,
@@ -488,9 +531,9 @@ function areaDoPacote(pacote: NonNullable<Vitrine['pacotes']>[number], indice: n
     rota: estatica?.rota ?? '/#contato',
     nome: estatica ? estatica.nome : nome,
     rotuloMenu: estatica?.aliases[0] || nome,
-    resumo: chamada || pacote.cobertura?.trim() || base?.resumo || '',
+    resumo: chamada || cobertura || base?.resumo || '',
     headline: chamada || base?.headline || nome,
-    apoio: pacote.apoio?.trim() || base?.apoio || pacote.cobertura?.trim() || '',
+    apoio: pacote.apoio?.trim() || base?.apoio || cobertura || '',
     paragrafos: descricao ? descricao.split(/\n\n+/).filter(Boolean) : base?.paragrafos,
     resolve: pacote.itens?.length ? pacote.itens : base?.resolve ?? [],
     etapas: etapas.length ? etapas : base?.etapas ?? [],
@@ -507,9 +550,18 @@ function areaDoPacote(pacote: NonNullable<Vitrine['pacotes']>[number], indice: n
  * Pacote que casa com uma área existente mantém a URL atual.
  */
 export function areasPublicadas(dados: Vitrine): AreaPublica[] {
-  const pacotes = (dados.pacotes ?? []).filter((pacote) => !pacoteDeSemente(pacote.nome) && pacote.nome?.trim())
+  const pacotes = (dados.pacotes ?? []).filter(
+    (pacote) => !pacoteDeSemente(pacote.nome) && pacote.nome?.trim() && !pacoteEmpacotado(pacote),
+  )
   if (pacotes.length === 0) return areas.map((area) => deAreaEstatica(area))
-  return pacotes.map(areaDoPacote).sort((a, b) => a.ordem - b.ordem)
+  const vistos = new Set<string>()
+  const publicados: AreaPublica[] = []
+  for (const area of pacotes.map(areaDoPacote).sort((a, b) => a.ordem - b.ordem)) {
+    if (vistos.has(area.slug)) continue
+    vistos.add(area.slug)
+    publicados.push(area)
+  }
+  return publicados
 }
 
 /** Página de uma URL já publicada. Se o pacote não cobre o slug, fica o texto de lib/areas.ts. */
@@ -527,4 +579,16 @@ export function linkWhatsappNumero(numero: string | undefined, mensagem?: string
   if (!digitos) return null
   const texto = encodeURIComponent(mensagem?.trim() || 'Olá, Dra. Raquel! Vi o site e gostaria de conversar sobre o meu caso.')
   return `https://wa.me/${digitos}?text=${texto}`
+}
+
+/** Número adicional do painel, só quando vira um link wa.me. Sem dígitos, devolve null. */
+export function whatsappAdicionalVisivel(
+  dados: Vitrine,
+): { href: string; exibicao: string } | null {
+  const adicional = dados.contato?.whatsappAdicional
+  const numero = adicional?.numero?.trim()
+  if (!numero) return null
+  const href = linkWhatsappNumero(numero, dados.contato?.whatsapp?.mensagem)
+  if (!href) return null
+  return { href, exibicao: adicional?.exibicao?.trim() || adicional?.rotulo?.trim() || numero }
 }
