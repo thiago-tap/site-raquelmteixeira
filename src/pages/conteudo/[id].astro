@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
+import JsonLd from '../../components/JsonLd.astro'
+import { origemCanonica, urlCanonica } from '../../lib/dominio'
 import { artigoPorId, dataPorExtenso } from '../../data/artigos'
 import { buscarArtigo, buscarVitrine, linkWhatsapp, marcaDoSite } from '../../lib/vitrine'
 
@@ -19,13 +21,32 @@ if (!local && !meta && (remoto === null || remoto === 'falha')) {
 
 const doPainel = remoto !== null && remoto !== 'falha' ? remoto : null
 const titulo = doPainel?.titulo || local?.titulo || meta?.titulo || 'Artigo'
-const descricao = doPainel?.descricao || meta?.descricao || local?.titulo || titulo
 const dataIso = (doPainel?.data || local?.dataIso || meta?.data || '').slice(0, 10)
 const data = dataIso ? dataPorExtenso(dataIso) : local?.data || ''
 const autor = local?.autor || marca
 const capa = doPainel?.capaUrl || local?.capa || (meta?.capa?.url?.startsWith('http') ? meta.capa.url : '')
 const capaAlt = doPainel?.capaAlt || local?.capaAlt || meta?.capaAlt || ''
 const corpo = doPainel?.corpo || local?.corpo || ''
+const paragrafo = corpo
+  .split(/\n\n+/)
+  .map((bloco) => bloco.trim())
+  .find((bloco) => bloco.length > 40)
+const descricaoBruta = doPainel?.descricao || meta?.descricao || paragrafo || titulo
+const descricao =
+  descricaoBruta.length > 160 ? `${descricaoBruta.slice(0, 157).replace(/\s+\S*$/, '')}…` : descricaoBruta
+const pagina = urlCanonica(`/conteudo/${id}/`, dados.tenant?.url)
+const origem = origemCanonica(dados.tenant?.url)
+const capaAbsoluta = capa.startsWith('http') ? capa : capa ? `${origem}${capa.startsWith('/') ? capa : `/${capa}`}` : ''
+const esquema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: titulo,
+  datePublished: dataIso || undefined,
+  author: { '@type': 'Person', name: autor },
+  image: capaAbsoluta || undefined,
+  mainEntityOfPage: pagina,
+  description: descricao,
+}
 const aviso = !corpo
 const blocos = corpo.split(/\n\n+/).map((b) => b.trim()).filter(Boolean)
 const whatsapp = linkWhatsapp(dados)
@@ -38,6 +59,7 @@ const whatsapp = linkWhatsapp(dados)
   whatsapp={whatsapp}
   canonicalPath={`/conteudo/${id}/`}
 >
+  <JsonLd dados={esquema} slot="head" />
   <article class="secao artigo">
     <div class="envoltorio artigo__miolo">
       <p class="secao__olho">Conteúdo</p>

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import JsonLd from '../components/JsonLd.astro'
 import CarrosselArtigos from '../components/CarrosselArtigos.astro'
 import FormularioContato from '../components/FormularioContato.astro'
 import Icone from '../components/Icone.astro'
@@ -15,6 +16,7 @@ import {
   whatsappExtra,
 } from '../data/legado'
 import { iconeDaArea } from '../lib/icones'
+import { ORIGEM } from '../lib/dominio'
 import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite, urlMidiaVitrine } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
@@ -25,15 +27,63 @@ const areas = areasParaHome(dados)
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
 const parcerias = [...(dados.parcerias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
 const artigos = juntarArtigos(dados.blog, marca)
+const tituloSeo = 'Raquel Moreira Teixeira | Advogada OAB/DF'
+const descricaoSeo =
+  'Advogada em Brasília, OAB/DF 27.389. Família e sucessões, trânsito, direitos de pessoas com TEA e PCD, e consumidor. Atendimento somente online.'
+const escritorio = {
+  '@type': 'LegalService',
+  name: marca,
+  url: `${ORIGEM}/`,
+  image: `${ORIGEM}/marca.png`,
+  telephone: '+5561993695984',
+  email: dados.contato?.email || 'contato@raquelmteixeira.adv.br',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Brasília',
+    addressRegion: 'DF',
+    addressCountry: 'BR',
+  },
+  areaServed: 'BR',
+  availableLanguage: 'pt-BR',
+  description: descricaoSeo,
+  identifier: { '@type': 'PropertyValue', name: 'OAB/DF', value: '27389' },
+  sameAs: ['https://www.instagram.com/raquelmteixeira_adv/'],
+  knowsAbout: [
+    'Direito de Família e Sucessões',
+    'Direito de Trânsito',
+    'Direitos das pessoas com TEA e PCD',
+    'Direito do Consumidor',
+  ],
+}
+const esquema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    escritorio,
+    ...(faq.length
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: faq.map((item) => ({
+              '@type': 'Question',
+              name: item.pergunta,
+              acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+            })),
+          },
+        ]
+      : []),
+  ],
+}
 ---
 
 <Base
-  titulo={dados.identidade?.tituloSeo?.trim() || marca}
-  descricao={dados.identidade?.descricao}
+  titulo={tituloSeo}
+  descricao={descricaoSeo}
   dados={dados}
   whatsapp={whatsapp}
   canonicalPath="/"
 >
+  <link slot="head" rel="preload" as="image" href={fotoHero} fetchpriority="high" />
+  <JsonLd dados={esquema} slot="head" />
   <section class="hero hero--foto" data-hero>
     <div class="hero__media" aria-hidden="true">
       <img
@@ -41,8 +91,9 @@ const artigos = juntarArtigos(dados.blog, marca)
         src={fotoHero}
         alt=""
         width="1600"
-        height="900"
+        height="1066"
         fetchpriority="high"
+        decoding="async"
       />
     </div>
     <div class="envoltorio hero__grade">
