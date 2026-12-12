@@ -5,6 +5,7 @@ import CarrosselArtigos from '../components/CarrosselArtigos.astro'
 import FormularioContato from '../components/FormularioContato.astro'
 import Icone from '../components/Icone.astro'
 import { juntarArtigos } from '../data/artigos'
+import { fallback } from '../data/fallback'
 import {
   comoFunciona,
   diferenciais,
@@ -17,7 +18,15 @@ import {
 } from '../data/legado'
 import { iconeDaArea } from '../lib/icones'
 import { ORIGEM } from '../lib/dominio'
-import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite, urlMidiaVitrine } from '../lib/vitrine'
+import {
+  SEMENTES,
+  areasParaHome,
+  buscarVitrine,
+  linkWhatsapp,
+  marcaDoSite,
+  textoDoPainel,
+  urlMidiaVitrine,
+} from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
@@ -27,9 +36,49 @@ const areas = areasParaHome(dados)
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
 const parcerias = [...(dados.parcerias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
 const artigos = juntarArtigos(dados.blog, marca)
-const tituloSeo = 'Raquel Moreira Teixeira | Advogada OAB/DF'
-const descricaoSeo =
+const tituloPadrao = 'Raquel Moreira Teixeira | Advogada OAB/DF'
+const descricaoPadrao =
   'Advogada em Brasília, OAB/DF 27.389. Família e sucessões, trânsito, direitos de pessoas com TEA e PCD, e consumidor. Atendimento somente online.'
+function textoForaDoFallback(
+  valor: unknown,
+  reserva: string | undefined,
+  exatos: readonly string[],
+): string | undefined {
+  const texto = textoDoPainel(valor, { exatos })
+  if (!texto || texto === reserva) return undefined
+  return texto
+}
+const tituloSeoPainel = textoDoPainel(dados.identidade?.tituloSeo)
+const tituloSeo =
+  tituloSeoPainel && tituloSeoPainel !== fallback.identidade?.tituloSeo ? tituloSeoPainel : tituloPadrao
+const descricaoPainel = textoDoPainel(dados.identidade?.descricao)
+const descricaoSeo =
+  descricaoPainel && descricaoPainel !== fallback.identidade?.descricao ? descricaoPainel : descricaoPadrao
+const frasePainel =
+  textoForaDoFallback(dados.identidade?.frase, fallback.identidade?.frase, SEMENTES.frase) ||
+  textoForaDoFallback(dados.inicio?.frase, fallback.inicio?.frase, SEMENTES.frase)
+const tituloHero = frasePainel || hero.titulo
+const especialidadeHero =
+  textoForaDoFallback(dados.identidade?.especialidade, fallback.identidade?.especialidade, SEMENTES.especialidade) ||
+  textoForaDoFallback(dados.inicio?.especialidade, fallback.inicio?.especialidade, SEMENTES.especialidade)
+const sobreTituloPainel = textoDoPainel(dados.sobre?.titulo, { exatos: SEMENTES.tituloSobre })
+const sobreTitulo =
+  sobreTituloPainel && sobreTituloPainel !== fallback.sobre?.titulo ? sobreTituloPainel : quemSou.titulo
+const sobreNomePainel = textoDoPainel(dados.sobre?.subtitulo, { exatos: SEMENTES.complemento })
+const sobreNome =
+  sobreNomePainel && sobreNomePainel !== fallback.sobre?.subtitulo ? sobreNomePainel : quemSou.nome
+const corpoPainel = textoDoPainel(dados.sobre?.corpo, { exatos: SEMENTES.resumo })
+const sobreParagrafos = corpoPainel ? corpoPainel.split(/\n\n+/) : quemSou.paragrafos
+const passos =
+  dados.comoFunciona?.length && JSON.stringify(dados.comoFunciona) !== JSON.stringify(fallback.comoFunciona)
+    ? dados.comoFunciona
+    : comoFunciona.passos
+const tituloComo = textoDoPainel(dados.inicio?.comoFuncionaTitulo) || comoFunciona.titulo
+const introComo = textoDoPainel(dados.inicio?.comoFuncionaIntro) || comoFunciona.intro
+const listaDiferenciais =
+  dados.diferenciais?.length && JSON.stringify(dados.diferenciais) !== JSON.stringify(fallback.diferenciais)
+    ? dados.diferenciais
+    : diferenciais
 const escritorio = {
   '@type': 'LegalService',
   name: marca,
@@ -99,10 +148,18 @@ const esquema = {
     <div class="envoltorio hero__grade">
       <div class="hero__conteudo">
         <p class="hero__especialidade">
-          <span>OAB/DF 27.389 · Brasília ·</span>
-          <span>Atendimento online</span>
+          {
+            especialidadeHero ? (
+              <span>{especialidadeHero}</span>
+            ) : (
+              <>
+                <span>OAB/DF 27.389 · Brasília ·</span>
+                <span>Atendimento online</span>
+              </>
+            )
+          }
         </p>
-        <h1 class="hero__titulo">{hero.titulo}</h1>
+        <h1 class="hero__titulo">{tituloHero}</h1>
         <p class="hero__areas">{hero.areas}</p>
         {hero.paragrafos.map((p) => <p class="hero__frase">{p}</p>)}
         {
@@ -188,10 +245,10 @@ const esquema = {
     <div class="envoltorio sobre-texto">
       <header class="secao__cabeca">
         <p class="secao__olho">Quem sou</p>
-        <h2 class="secao__titulo">{quemSou.titulo}</h2>
-        <p class="secao__apoio">{quemSou.nome}</p>
+        <h2 class="secao__titulo">{sobreTitulo}</h2>
+        <p class="secao__apoio">{sobreNome}</p>
       </header>
-      {quemSou.paragrafos.map((p) => <p>{p}</p>)}
+      {sobreParagrafos.map((p) => <p>{p}</p>)}
       {
         whatsapp && (
           <a
@@ -213,12 +270,12 @@ const esquema = {
     <div class="envoltorio">
       <header class="secao__cabeca">
         <p class="secao__olho">Atendimento</p>
-        <h2 class="secao__titulo">{comoFunciona.titulo}</h2>
-        <p class="secao__apoio">{comoFunciona.intro}</p>
+        <h2 class="secao__titulo">{tituloComo}</h2>
+        <p class="secao__apoio">{introComo}</p>
       </header>
       <ol class="circulos">
         {
-          comoFunciona.passos.map((passo, i) => (
+          passos.map((passo, i) => (
             <li>
               <span class="circulo">{i + 1}</span>
               <h3>{passo.titulo}</h3>
@@ -238,7 +295,7 @@ const esquema = {
       </header>
       <div class="grade-texto">
         {
-          diferenciais.map((item) => (
+          listaDiferenciais.map((item) => (
             <article>
               <h3>{item.titulo}</h3>
               <p>{item.texto}</p>

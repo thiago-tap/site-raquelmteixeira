@@ -14,7 +14,7 @@ import Rodape from '../components/Rodape.astro'
 import TagsGoogle from '../components/TagsGoogle.astro'
 import { origemCanonica } from '../lib/dominio'
 import type { Vitrine } from '../lib/vitrine'
-import { marcaDoSite } from '../lib/vitrine'
+import { marcaDoSite, urlMidiaVitrine } from '../lib/vitrine'
 
 type Props = {
   titulo: string
@@ -30,7 +30,10 @@ const desc = descricao || dados.identidade?.descricao || titulo
 const tituloCompleto = titulo.includes(marca) ? titulo : `${titulo} | ${marca}`
 const siteUrl = origemCanonica(dados.tenant?.url)
 const canonical = `${siteUrl}${canonicalPath}`
-const imagemSocial = `${siteUrl}/marca.png`
+const imagemDoPainel = urlMidiaVitrine(dados.marca?.imagemSocial)
+const imagemSocial = imagemDoPainel || `${siteUrl}/marca.png`
+const imagemLargura = imagemDoPainel ? dados.marca?.imagemSocial?.largura : 512
+const imagemAltura = imagemDoPainel ? dados.marca?.imagemSocial?.altura : 512
 /** Preferir identidade do painel; inicio.frase costuma vir do fallback da vitrine. */
 const fraseRodape =
   dados.identidade?.frase?.trim() ||
@@ -74,8 +77,8 @@ const temParcerias = (dados.parcerias?.length ?? 0) > 0
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={imagemSocial} />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
+    {imagemLargura ? <meta property="og:image:width" content={String(imagemLargura)} /> : null}
+    {imagemAltura ? <meta property="og:image:height" content={String(imagemAltura)} /> : null}
     <meta property="og:image:alt" content={marca} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={tituloCompleto} />
