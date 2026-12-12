@@ -1,9 +1,11 @@
 import { fallback } from '../data/fallback'
 import { areasPublicadas, PACOTE_SEMENTE } from './areas-publicadas'
 import type { AreaDef } from './areas'
+import { digitosComPais } from './telefone'
 
 /** Subconjunto do JSON público GET /api/site-vitrine/:slug */
 export type Vitrine = {
+  geradoEm?: string
   tenant?: { slug?: string; nome?: string; url?: string }
   identidade?: {
     nome?: string
@@ -167,10 +169,17 @@ async function vitrineDoCache(url: string): Promise<Vitrine | null> {
   }
 }
 
+function instanteDaVitrine(dados: Vitrine): number {
+  const bruto = typeof dados.geradoEm === 'string' ? Date.parse(dados.geradoEm) : Number.NaN
+  return Number.isFinite(bruto) ? bruto : 0
+}
+
 async function guardarVitrineNoCache(url: string, dados: Vitrine): Promise<void> {
   const cache = cacheDoWorker()
   if (!cache) return
   try {
+    const atual = await vitrineDoCache(url)
+    if (atual && instanteDaVitrine(atual) > instanteDaVitrine(dados)) return
     await cache.put(
       new Request(url),
       new Response(JSON.stringify(dados), {
@@ -369,7 +378,7 @@ export async function buscarArtigo(id: string): Promise<ArtigoRemoto | 'falha' |
 }
 
 export function linkWhatsapp(vitrine: Vitrine, mensagemExtra?: string): string | null {
-  const numero = vitrine.contato?.whatsapp?.numero?.replace(/\D/g, '')
+  const numero = digitosComPais(vitrine.contato?.whatsapp?.numero)
   if (!numero) return null
   const mensagem = encodeURIComponent(
     mensagemExtra?.trim() ||

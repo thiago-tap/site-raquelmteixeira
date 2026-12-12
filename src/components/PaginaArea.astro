@@ -62,14 +62,13 @@ const descricao = `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
         <h2 class="secao__titulo">{area.nome}</h2>
         <p class="secao__apoio">{area.resumo}</p>
       </header>
+      {area.paragrafos?.map((p) => <p class="secao__apoio">{p}</p>)}
       {
-        area.paragrafos?.length ? (
-          area.paragrafos.map((p) => <p class="secao__apoio">{p}</p>)
-        ) : (
+        area.resolve.length ? (
           <ul class="lista-resolve revelar">
             {area.resolve.map((item) => <li>{item}</li>)}
           </ul>
-        )
+        ) : null
       }
     </div>
   </section>

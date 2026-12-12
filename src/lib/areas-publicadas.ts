@@ -93,7 +93,7 @@ function aplicarPacote(area: AreaDef, pacote: PacoteDeArea): AreaDef {
     etapas: etapas.length ? etapas : area.etapas,
     mensagemWhatsapp: texto(pacote.mensagemWhatsapp) || area.mensagemWhatsapp,
     ordem,
-    paragrafos: itens.length ? undefined : descricao && descricao !== resumo ? [descricao] : area.paragrafos,
+    paragrafos: descricao && descricao !== resumo ? [descricao] : undefined,
   }
 }
 

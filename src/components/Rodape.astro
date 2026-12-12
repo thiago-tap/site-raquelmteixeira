@@ -4,10 +4,11 @@ import {
   citacaoVisivel,
   enderecoVisivel,
   fraseDoRodape,
+  instagramDoSite,
   linkedinVisivel,
   outrasRedes,
   registroVisivel,
-  urlInstagram,
+  telefoneComercialVisivel,
   whatsappAdicionalVisivel,
 } from '../lib/escritorio'
 import { areasParaHome, type Vitrine } from '../lib/vitrine'
@@ -25,12 +26,9 @@ const frase = fraseDoRodape(dados)
 const areas = areasParaHome(dados).filter((area) => area.temPagina)
 const whatsappSecundario = whatsappAdicionalVisivel(dados)
 const telefone = dados.contato?.whatsapp?.exibicao
+const telefoneComercial = telefoneComercialVisivel(dados)
 const email = dados.contato?.email
-const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').trim() || ''
-const igHref = urlInstagram(
-  dados.contato?.instagram?.url?.trim() ||
-    (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : ''),
-)
+const instagram = instagramDoSite(dados)
 const linkedin = linkedinVisivel(dados)
 const redes = outrasRedes(dados)
 const endereco = enderecoVisivel(dados)
@@ -117,6 +115,14 @@ const citacao = citacaoVisivel(dados)
         ) : null
       }
       {
+        telefoneComercial ? (
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">Telefone</p>
+            <p>{telefoneComercial.exibicao}</p>
+          </div>
+        ) : null
+      }
+      {
         telefone && whatsapp ? (
           <div>
             <p class="rodape__rotulo rodape__rotulo--miudo">WhatsApp</p>
@@ -147,11 +153,11 @@ const citacao = citacaoVisivel(dados)
         ) : null
       }
       {
-        igHref ? (
+        instagram ? (
           <div>
             <p class="rodape__rotulo rodape__rotulo--miudo">Instagram</p>
-            <a href={igHref} target="_blank" rel="noopener noreferrer">
-              @{instagramUsuario || 'instagram'}
+            <a href={instagram.url} target="_blank" rel="noopener noreferrer">
+              @{instagram.usuario || 'instagram'}
             </a>
           </div>
         ) : null

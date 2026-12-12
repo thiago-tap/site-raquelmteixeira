@@ -1,6 +1,7 @@
 import { avisoRodape, linkedin, mensagemWhatsapp, selos, whatsappExtra } from '../data/legado'
 import { origemCanonica } from './dominio'
 import type { NomeIcone } from './icones'
+import { digitosComPais, exibicaoDeNumero, telefoneE164 } from './telefone'
 import { marcaDoSite, textoDoPainel, type Vitrine } from './vitrine'
 
 const ICONES_SELO: NomeIcone[] = ['atendimento', 'qualidade', 'referencia']
@@ -67,8 +68,8 @@ export function selosVisiveis(dados: Vitrine): SeloVisivel[] {
 }
 
 function linkWhatsapp(numero: string | undefined, mensagem: string | undefined): string | null {
-  const digitos = numero?.replace(/\D/g, '') ?? ''
-  if (digitos.length < 10 || digitos.length > 15) return null
+  const digitos = digitosComPais(numero)
+  if (!digitos) return null
   const textoMensagem = texto(mensagem) || mensagemWhatsapp
   return `https://wa.me/${digitos}?text=${encodeURIComponent(textoMensagem)}`
 }
@@ -76,11 +77,20 @@ function linkWhatsapp(numero: string | undefined, mensagem: string | undefined):
 export function whatsappAdicionalVisivel(dados: Vitrine): WhatsappExtra | null {
   const extra = dados.contato?.whatsappAdicional
   const hrefPainel = linkWhatsapp(extra?.numero, dados.contato?.whatsapp?.mensagem)
-  const exibicaoPainel = texto(extra?.exibicao)
-  if (hrefPainel && exibicaoPainel) return { href: hrefPainel, exibicao: exibicaoPainel }
+  if (hrefPainel) {
+    const exibicao = texto(extra?.exibicao) || exibicaoDeNumero(extra?.numero)
+    if (exibicao) return { href: hrefPainel, exibicao }
+  }
   const href = linkWhatsapp(whatsappExtra.numero, dados.contato?.whatsapp?.mensagem)
   if (!href) return null
   return { href, exibicao: whatsappExtra.exibicao }
+}
+
+export function telefoneComercialVisivel(dados: Vitrine): { exibicao: string } | null {
+  const comercial = dados.contato?.telefone
+  if (!digitosComPais(comercial?.numero)) return null
+  const exibicao = texto(comercial?.exibicao) || exibicaoDeNumero(comercial?.numero)
+  return exibicao ? { exibicao } : null
 }
 
 function redesDoPainel(dados: Vitrine): RedeVisivel[] {
@@ -117,6 +127,26 @@ export function urlInstagram(bruta?: string): string | undefined {
   return hostInstagram(hostDe(url)) ? url : undefined
 }
 
+function usuarioInstagram(bruto: string | undefined): string {
+  const usuario = bruto?.replace(/^@/, '').trim() || ''
+  return /^[A-Za-z0-9._]{1,30}$/.test(usuario) ? usuario : ''
+}
+
+export function instagramDoSite(dados: Vitrine): { usuario: string; url: string } | undefined {
+  const usuario = usuarioInstagram(dados.contato?.instagram?.usuario)
+  const url =
+    urlInstagram(dados.contato?.instagram?.url) ||
+    (usuario ? urlInstagram(`https://www.instagram.com/${usuario}/`) : undefined)
+  if (!url) return undefined
+  let daUrl = ''
+  try {
+    daUrl = usuarioInstagram(new URL(url).pathname.split('/').filter(Boolean)[0])
+  } catch {
+    daUrl = ''
+  }
+  return { usuario: usuario || daUrl, url }
+}
+
 export function enderecoVisivel(dados: Vitrine): string | undefined {
   const endereco = dados.contato?.endereco
   const linha = texto(endereco?.linha)
@@ -148,12 +178,6 @@ export function fraseDoRodape(dados: Vitrine): string {
   )
 }
 
-function telefoneE164(numero: string | undefined): string | undefined {
-  const digitos = numero?.replace(/\D/g, '') ?? ''
-  if (digitos.length < 10 || digitos.length > 15) return undefined
-  return `+${digitos}`
-}
-
 function identificador(registro: string): { '@type': 'PropertyValue'; name: string; value: string } {
   const partes = registro.match(/^(OAB\/[A-Za-z]{2})\s+(.+)$/)
   if (partes?.[1] && partes[2]) {
@@ -164,7 +188,7 @@ function identificador(registro: string): { '@type': 'PropertyValue'; name: stri
 
 export function sameAsDoSite(dados: Vitrine): string[] {
   const urls: string[] = []
-  const instagram = urlInstagram(dados.contato?.instagram?.url)
+  const instagram = instagramDoSite(dados)?.url
   if (instagram) urls.push(instagram)
   for (const rede of redesDoPainel(dados)) urls.push(rede.url)
   if (!urls.some((url) => hostLinkedin(hostDe(url)))) {
@@ -180,7 +204,8 @@ export function esquemaDoEscritorio(
 ): Record<string, unknown> {
   const origem = origemCanonica(dados.tenant?.url)
   const marca = marcaDoSite(dados)
-  const telefone = telefoneE164(dados.contato?.whatsapp?.numero)
+  const telefone =
+    telefoneE164(dados.contato?.telefone?.numero) || telefoneE164(dados.contato?.whatsapp?.numero)
   const endereco = dados.contato?.endereco
   const cidade = texto(endereco?.cidade) || texto(dados.identidade?.cidade) || 'Brasília'
   const uf = texto(endereco?.uf) || texto(dados.identidade?.uf) || 'DF'
