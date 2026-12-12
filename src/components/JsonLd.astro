@@ -1,0 +1,7 @@
+---
+type Props = { dados: unknown }
+const { dados } = Astro.props
+const json = JSON.stringify(dados).replace(/</g, '\\u003c')
+---
+
+<script type="application/ld+json" set:html={json} />
