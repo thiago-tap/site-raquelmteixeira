@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro'
 import { juntarArtigos } from '../data/artigos'
-import { areas } from '../lib/areas'
 import { cabecalhosDoXml, origemPublica, xmlDoSitemap, type ItemDoSitemap } from '../lib/sitemap'
-import { buscarVitrine, marcaDoSite } from '../lib/vitrine'
+import { areasParaHome, buscarVitrine, marcaDoSite } from '../lib/vitrine'
 
 export const prerender = false
 
@@ -12,7 +11,9 @@ export const GET: APIRoute = async ({ url }) => {
   const artigos = juntarArtigos(dados.blog, marcaDoSite(dados))
   const itens: ItemDoSitemap[] = [
     { caminho: '/' },
-    ...areas.filter((area) => area.temPagina).map((area) => ({ caminho: area.rota })),
+    ...areasParaHome(dados)
+      .filter((area) => area.temPagina)
+      .map((area) => ({ caminho: area.rota })),
     { caminho: '/privacidade/' },
     { caminho: '/conteudo/' },
     ...artigos.map((artigo) => ({

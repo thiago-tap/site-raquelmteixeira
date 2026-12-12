@@ -34,28 +34,6 @@ const imagemDoPainel = urlMidiaVitrine(dados.marca?.imagemSocial)
 const imagemSocial = imagemDoPainel || `${siteUrl}/marca.png`
 const imagemLargura = imagemDoPainel ? dados.marca?.imagemSocial?.largura : 512
 const imagemAltura = imagemDoPainel ? dados.marca?.imagemSocial?.altura : 512
-/** Preferir identidade do painel; inicio.frase costuma vir do fallback da vitrine. */
-const fraseRodape =
-  dados.identidade?.frase?.trim() ||
-  dados.identidade?.lema?.trim() ||
-  dados.inicio?.frase?.trim() ||
-  ''
-const instagramUsuario = dados.contato?.instagram?.usuario?.replace(/^@/, '').trim() || ''
-const instagramUrlBruto =
-  dados.contato?.instagram?.url?.trim() ||
-  (instagramUsuario ? `https://www.instagram.com/${instagramUsuario}/` : '')
-const instagramUrl = (() => {
-  if (!instagramUrlBruto) return ''
-  try {
-    const u = new URL(instagramUrlBruto)
-    if (u.protocol !== 'https:') return ''
-    const host = u.hostname.replace(/^www\./, '').toLowerCase()
-    if (host !== 'instagram.com' && host !== 'instagr.am') return ''
-    return u.toString()
-  } catch {
-    return ''
-  }
-})()
 const gaId = dados.analytics?.gaId?.trim() || ''
 const gtmId = dados.analytics?.gtmId?.trim() || ''
 const temParcerias = (dados.parcerias?.length ?? 0) > 0
@@ -96,20 +74,11 @@ const temParcerias = (dados.parcerias?.length ?? 0) > 0
   <body>
     <TagsGoogle onde="body" gaId={gaId} gtmId={gtmId} />
     <div class="pagina">
-      <Nav marca={marca} whatsapp={whatsapp} temParcerias={temParcerias} />
+      <Nav dados={dados} marca={marca} whatsapp={whatsapp} temParcerias={temParcerias} />
       <main>
         <slot />
       </main>
-      <Rodape
-        marca={marca}
-        frase={fraseRodape}
-        telefone={dados.contato?.whatsapp?.exibicao}
-        whatsapp={whatsapp}
-        email={dados.contato?.email}
-        instagramUrl={instagramUrl || undefined}
-        instagramUsuario={instagramUsuario || undefined}
-        mostrarCookies={Boolean(gaId || gtmId)}
-      />
+      <Rodape dados={dados} marca={marca} whatsapp={whatsapp} mostrarCookies={Boolean(gaId || gtmId)} />
     </div>
     <Flutuantes whatsapp={whatsapp} />
     <Consentimento gaId={gaId} gtmId={gtmId} />

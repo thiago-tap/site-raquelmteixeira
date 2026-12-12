@@ -6,18 +6,9 @@ import FormularioContato from '../components/FormularioContato.astro'
 import Icone from '../components/Icone.astro'
 import { juntarArtigos } from '../data/artigos'
 import { fallback } from '../data/fallback'
-import {
-  comoFunciona,
-  diferenciais,
-  fotoHero,
-  hero,
-  linkWhatsappExtra,
-  quemSou,
-  selos,
-  whatsappExtra,
-} from '../data/legado'
+import { comoFunciona, diferenciais, fotoHero, hero, quemSou } from '../data/legado'
+import { esquemaDoEscritorio, registroVisivel, selosVisiveis, whatsappAdicionalVisivel } from '../lib/escritorio'
 import { iconeDaArea } from '../lib/icones'
-import { ORIGEM } from '../lib/dominio'
 import {
   SEMENTES,
   areasParaHome,
@@ -31,8 +22,11 @@ import {
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
 const whatsapp = linkWhatsapp(dados)
-const whatsappSecundario = linkWhatsappExtra()
+const whatsappSecundario = whatsappAdicionalVisivel(dados)
 const areas = areasParaHome(dados)
+const listaSelos = selosVisiveis(dados)
+const registro = registroVisivel(dados)
+const linhaAreas = areas.map((area) => area.nome).join(' | ')
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
 const parcerias = [...(dados.parcerias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
 const artigos = juntarArtigos(dados.blog, marca)
@@ -79,31 +73,10 @@ const listaDiferenciais =
   dados.diferenciais?.length && JSON.stringify(dados.diferenciais) !== JSON.stringify(fallback.diferenciais)
     ? dados.diferenciais
     : diferenciais
-const escritorio = {
-  '@type': 'LegalService',
-  name: marca,
-  url: `${ORIGEM}/`,
-  image: `${ORIGEM}/marca.png`,
-  telephone: '+5561993695984',
-  email: dados.contato?.email || 'contato@raquelmteixeira.adv.br',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Brasília',
-    addressRegion: 'DF',
-    addressCountry: 'BR',
-  },
-  areaServed: 'BR',
-  availableLanguage: 'pt-BR',
-  description: descricaoSeo,
-  identifier: { '@type': 'PropertyValue', name: 'OAB/DF', value: '27389' },
-  sameAs: ['https://www.instagram.com/raquelmteixeira_adv/'],
-  knowsAbout: [
-    'Direito de Família e Sucessões',
-    'Direito de Trânsito',
-    'Direitos das pessoas com TEA e PCD',
-    'Direito do Consumidor',
-  ],
-}
+const escritorio = esquemaDoEscritorio(dados, {
+  descricao: descricaoSeo,
+  assuntos: areas.map((area) => area.nome),
+})
 const esquema = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -153,14 +126,14 @@ const esquema = {
               <span>{especialidadeHero}</span>
             ) : (
               <>
-                <span>OAB/DF 27.389 · Brasília ·</span>
+                <span>{registro} · {dados.identidade?.cidade || 'Brasília'} ·</span>
                 <span>Atendimento online</span>
               </>
             )
           }
         </p>
         <h1 class="hero__titulo">{tituloHero}</h1>
-        <p class="hero__areas">{hero.areas}</p>
+        <p class="hero__areas">{linhaAreas}</p>
         {hero.paragrafos.map((p) => <p class="hero__frase">{p}</p>)}
         {
           whatsapp && (
@@ -210,11 +183,11 @@ const esquema = {
     <div class="envoltorio">
       <div class="grade-selos">
         {
-          selos.map((selo) => (
+          listaSelos.map((selo) => (
             <p class="selo">
               <Icone nome={selo.icone} />
               {selo.linha}
-              <strong>{selo.forte}</strong>
+              {selo.forte ? <strong>{selo.forte}</strong> : null}
             </p>
           ))
         }
@@ -392,16 +365,20 @@ const esquema = {
               >
                 {dados.contato.whatsapp.exibicao}
               </a>
-              {' · '}
-              <a
-                href={whatsappSecundario}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-evento="clique_whatsapp"
-                data-origem="contato"
-              >
-                {whatsappExtra.exibicao}
-              </a>
+              {whatsappSecundario ? (
+                <>
+                  {' · '}
+                  <a
+                    href={whatsappSecundario.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-evento="clique_whatsapp"
+                    data-origem="contato"
+                  >
+                    {whatsappSecundario.exibicao}
+                  </a>
+                </>
+              ) : null}
             </p>
           )
         }
