@@ -4,8 +4,6 @@ export type AreaDef = {
   slug: AreaSlug
   rota: `/${AreaSlug}/`
   nome: string
-  /** Nomes de pacote no painel que casam com esta área */
-  aliases: string[]
   resumo: string
   headline: string
   apoio: string
@@ -27,7 +25,6 @@ export const areas: AreaDef[] = [
     slug: 'familia-e-sucessoes',
     rota: '/familia-e-sucessoes/',
     nome: 'Direito de Família e Sucessões',
-    aliases: ['Família', 'Família e sucessões', 'Inventário', 'Sucessões', 'familia-e-sucessoes'],
     resumo: 'Pensão alimentícia, divórcio consensual, união estável e inventário.',
     headline: 'Pensão, divórcio, união estável e inventário',
     apoio: 'Fixação, revisão e exoneração de alimentos, divórcio consensual, união estável e inventário.',
@@ -59,7 +56,6 @@ export const areas: AreaDef[] = [
     slug: 'transito',
     rota: '/transito/',
     nome: 'Direito de Trânsito',
-    aliases: ['Trânsito', 'Direito de trânsito', 'Direito de Trânsito', 'transito'],
     resumo: 'Multas, CNH, usucapião e renúncia à propriedade de veículos.',
     headline: 'Multas, CNH e propriedade de veículos',
     apoio: 'Defesa de multa, suspensão ou cassação da CNH, usucapião e renúncia de veículos.',
@@ -93,7 +89,6 @@ export const areas: AreaDef[] = [
     slug: 'tea-e-pcd',
     rota: '/tea-e-pcd/',
     nome: 'Direito das Pessoas com TEA e PCD',
-    aliases: ['TEA e PCD', 'TEA', 'PCD', 'Direito das pessoas com TEA e PCD', 'tea-e-pcd'],
     resumo: 'Saúde, educação inclusiva, CIPTEA, passe livre e vaga reservada.',
     headline: 'Saúde, educação e documentos de pessoas com TEA e PCD',
     apoio: 'Tratamentos, plano de saúde, escola, CIPTEA, passe livre e vaga reservada.',
@@ -129,7 +124,6 @@ export const areas: AreaDef[] = [
     slug: 'consumidor',
     rota: '/consumidor/',
     nome: 'Direito do Consumidor',
-    aliases: ['Consumidor', 'Direito do consumidor', 'Direito do Consumidor', 'consumidor'],
     resumo: 'Consignado não contratado, cobrança indevida e negativação.',
     headline: 'Consignado, cobrança indevida e negativação',
     apoio: 'Empréstimo não contratado, cobrança indevida, negativação e restituição de valores.',
@@ -159,17 +153,3 @@ export const areas: AreaDef[] = [
     ordem: 4,
   },
 ]
-
-export function areaPorSlug(slug: string): AreaDef | undefined {
-  return areas.find((a) => a.slug === slug)
-}
-
-export function areaPorPacoteNome(nome: string): AreaDef | undefined {
-  const n = nome.trim().toLowerCase()
-  return areas.find(
-    (a) =>
-      a.slug === n ||
-      a.nome.toLowerCase() === n ||
-      a.aliases.some((alias) => alias.toLowerCase() === n),
-  )
-}

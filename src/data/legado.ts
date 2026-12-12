@@ -14,8 +14,6 @@ export function linkWhatsappExtra(): string {
 
 export const hero = {
   titulo: 'Seus direitos merecem atenção. Suas dúvidas merecem respostas.',
-  areas:
-    'Direito de Família | Direito de Trânsito | Direitos das Pessoas com TEA e PCD | Direito do Consumidor',
   paragrafos: [
     'Enfrentar questões jurídicas pode gerar dúvidas, insegurança e preocupação.',
     'Oferecemos orientação jurídica clara, atendimento humanizado e acompanhamento individualizado, do primeiro contato à conclusão do caso.',

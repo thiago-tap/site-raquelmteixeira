@@ -1,8 +1,11 @@
 import { fallback } from '../data/fallback'
-import { areaPorPacoteNome, areas, type AreaDef } from './areas'
+import { areasPublicadas, PACOTE_SEMENTE } from './areas-publicadas'
+import type { AreaDef } from './areas'
+import { digitosComPais } from './telefone'
 
 /** Subconjunto do JSON público GET /api/site-vitrine/:slug */
 export type Vitrine = {
+  geradoEm?: string
   tenant?: { slug?: string; nome?: string; url?: string }
   identidade?: {
     nome?: string
@@ -16,6 +19,7 @@ export type Vitrine = {
     uf?: string
     descricao?: string
     tituloSeo?: string
+    registroProfissional?: string
   }
   analytics?: { gaId?: string; gtmId?: string }
   marca?: {
@@ -37,6 +41,12 @@ export type Vitrine = {
     frase?: string
     comoFuncionaTitulo?: string
     comoFuncionaIntro?: string
+    selos?: Array<{ linha?: string; destaque?: string }>
+  }
+  rodape?: {
+    aviso?: string
+    citacao?: string
+    citacaoFonte?: string
   }
   sobre?: {
     titulo?: string
@@ -70,14 +80,22 @@ export type Vitrine = {
     id: string
     nome: string
     ordem: number
+    slug?: string
     preco: number
     sobConsulta?: boolean
     cobertura?: string
     chamada?: string
+    frase?: string
+    headline?: string
+    resumo?: string
+    descricao?: string
+    apoio?: string
     mensagemWhatsapp?: string
     itens: string[]
+    etapas?: Array<{ titulo?: string; texto?: string }>
     destaque?: boolean
     selo?: string
+    servico?: string
   }>
   depoimentos?: Array<{
     id: string
@@ -109,9 +127,20 @@ export type Vitrine = {
     capaAlt?: string
   }>
   contato?: {
-    whatsapp?: { numero?: string; mensagem?: string; exibicao?: string }
+    whatsapp?: { numero?: string; mensagem?: string; exibicao?: string; mensagens?: Record<string, string> }
     instagram?: { usuario?: string; url?: string }
     email?: string
+    youtube?: { url?: string; rotulo?: string }
+    telefone?: { numero?: string; exibicao?: string }
+    whatsappAdicional?: { numero?: string; exibicao?: string; rotulo?: string }
+    redes?: Array<{ rotulo?: string; url?: string }>
+    endereco?: {
+      linha?: string
+      complemento?: string
+      cidade?: string
+      uf?: string
+      cep?: string
+    }
   }
 }
 
@@ -140,10 +169,17 @@ async function vitrineDoCache(url: string): Promise<Vitrine | null> {
   }
 }
 
+function instanteDaVitrine(dados: Vitrine): number {
+  const bruto = typeof dados.geradoEm === 'string' ? Date.parse(dados.geradoEm) : Number.NaN
+  return Number.isFinite(bruto) ? bruto : 0
+}
+
 async function guardarVitrineNoCache(url: string, dados: Vitrine): Promise<void> {
   const cache = cacheDoWorker()
   if (!cache) return
   try {
+    const atual = await vitrineDoCache(url)
+    if (atual && instanteDaVitrine(atual) > instanteDaVitrine(dados)) return
     await cache.put(
       new Request(url),
       new Response(JSON.stringify(dados), {
@@ -183,7 +219,7 @@ export const SEMENTES = {
     'Sou Raquel Moreira Teixeira, fotógrafo(a) de casamentos em Brasília. Registro o que importa: olhar, gesto e a história do casal — sem pose forçada.',
   ],
   whatsapp: ['Olá, Raquel! Vi seu site e gostaria de saber mais sobre a cobertura do meu casamento.'],
-  pacote: 'Essencial',
+  pacote: PACOTE_SEMENTE,
 } as const
 
 /**
@@ -200,10 +236,6 @@ export function textoDoPainel(valor: unknown, regra?: { exatos?: readonly string
 
 function textoOu(valor: unknown, exatos: readonly string[], reserva: string | undefined): string | undefined {
   return textoDoPainel(valor, { exatos }) || reserva
-}
-
-function pacoteDeSemente(nome: string | undefined): boolean {
-  return (nome || '').trim() === SEMENTES.pacote
 }
 
 export function mesclarComFallback(dados: Vitrine): Vitrine {
@@ -257,6 +289,13 @@ export function mesclarComFallback(dados: Vitrine): Vitrine {
       },
       instagram: { ...fallback.contato?.instagram, ...dados.contato?.instagram },
       email: dados.contato?.email || fallback.contato?.email,
+      ...(dados.contato?.youtube?.url ? { youtube: dados.contato.youtube } : {}),
+      ...(dados.contato?.telefone?.numero ? { telefone: dados.contato.telefone } : {}),
+      ...(dados.contato?.whatsappAdicional?.numero
+        ? { whatsappAdicional: dados.contato.whatsappAdicional }
+        : {}),
+      ...(dados.contato?.redes?.length ? { redes: dados.contato.redes } : {}),
+      ...(dados.contato?.endereco?.linha ? { endereco: dados.contato.endereco } : {}),
     },
     analytics: analyticsMesclado(dados),
   }
@@ -339,7 +378,7 @@ export async function buscarArtigo(id: string): Promise<ArtigoRemoto | 'falha' |
 }
 
 export function linkWhatsapp(vitrine: Vitrine, mensagemExtra?: string): string | null {
-  const numero = vitrine.contato?.whatsapp?.numero?.replace(/\D/g, '')
+  const numero = digitosComPais(vitrine.contato?.whatsapp?.numero)
   if (!numero) return null
   const mensagem = encodeURIComponent(
     mensagemExtra?.trim() ||
@@ -377,22 +416,7 @@ export function urlRetratoSobre(dados: Vitrine): string | undefined {
   )
 }
 
-/** Áreas estáticas enriquecidas com pacotes da vitrine quando houver match. */
-export function areasParaHome(dados: Vitrine): Array<AreaDef & { pacoteId?: string }> {
-  return areas
-    .map((area) => {
-      const pacote = dados.pacotes?.find((p) => !pacoteDeSemente(p.nome) && areaPorPacoteNome(p.nome)?.slug === area.slug)
-      if (!pacote) return area
-      return {
-        ...area,
-        pacoteId: pacote.id,
-        nome: area.nome,
-        resumo: area.resumo,
-        paragrafos: area.paragrafos,
-        mensagemWhatsapp: pacote.mensagemWhatsapp?.trim() || area.mensagemWhatsapp,
-        resolve:
-          pacote.itens && pacote.itens.length >= area.resolve.length ? pacote.itens : area.resolve,
-      }
-    })
-    .sort((a, b) => a.ordem - b.ordem)
+/** Áreas das páginas. Pacote com slug conhecido e campo de área; senão, lib/areas.ts. */
+export function areasParaHome(dados: Vitrine): AreaDef[] {
+  return areasPublicadas(dados.pacotes)
 }

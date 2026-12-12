@@ -1,43 +1,40 @@
 ---
-import { avisoRodape, linkWhatsappExtra, linkedin, whatsappExtra } from '../data/legado'
+import {
+  avisoVisivel,
+  citacaoVisivel,
+  enderecoVisivel,
+  fraseDoRodape,
+  instagramDoSite,
+  linkedinVisivel,
+  outrasRedes,
+  registroVisivel,
+  telefoneComercialVisivel,
+  whatsappAdicionalVisivel,
+} from '../lib/escritorio'
+import { areasParaHome, type Vitrine } from '../lib/vitrine'
 
 type Props = {
+  dados: Vitrine
   marca: string
-  frase?: string
-  telefone?: string
   whatsapp: string | null
-  email?: string
-  instagramUrl?: string
-  instagramUsuario?: string
   mostrarCookies?: boolean
 }
 
-const { marca, frase, telefone, whatsapp, email, instagramUrl, instagramUsuario, mostrarCookies = false } =
-  Astro.props
+const { dados, marca, whatsapp, mostrarCookies = false } = Astro.props
 const ano = new Date().getFullYear()
-
-const areas = [
-  { nome: 'Família', rota: '/familia-e-sucessoes/' },
-  { nome: 'Trânsito', rota: '/transito/' },
-  { nome: 'TEA e PCD', rota: '/tea-e-pcd/' },
-  { nome: 'Consumidor', rota: '/consumidor/' },
-]
-const whatsappSecundario = linkWhatsappExtra()
-
-function urlInstagramSegura(bruta?: string): string | undefined {
-  if (!bruta?.trim()) return undefined
-  try {
-    const u = new URL(bruta.trim())
-    if (u.protocol !== 'https:') return undefined
-    const host = u.hostname.replace(/^www\./, '').toLowerCase()
-    if (host !== 'instagram.com' && host !== 'instagr.am') return undefined
-    return u.toString()
-  } catch {
-    return undefined
-  }
-}
-
-const igHref = urlInstagramSegura(instagramUrl)
+const frase = fraseDoRodape(dados)
+const areas = areasParaHome(dados).filter((area) => area.temPagina)
+const whatsappSecundario = whatsappAdicionalVisivel(dados)
+const telefone = dados.contato?.whatsapp?.exibicao
+const telefoneComercial = telefoneComercialVisivel(dados)
+const email = dados.contato?.email
+const instagram = instagramDoSite(dados)
+const linkedin = linkedinVisivel(dados)
+const redes = outrasRedes(dados)
+const endereco = enderecoVisivel(dados)
+const registro = registroVisivel(dados)
+const aviso = avisoVisivel(dados)
+const citacao = citacaoVisivel(dados)
 ---
 
 <footer class="rodape">
@@ -64,9 +61,9 @@ const igHref = urlInstagramSegura(instagramUrl)
     <nav class="rodape__nav" aria-label="Atuação">
       <p class="rodape__rotulo">Atuação</p>
       <ul>
-        {areas.map((a) => (
+        {areas.map((area) => (
           <li>
-            <a href={a.rota}>{a.nome}</a>
+            <a href={area.rota}>{area.nome}</a>
           </li>
         ))}
       </ul>
@@ -105,6 +102,26 @@ const igHref = urlInstagramSegura(instagramUrl)
 
     <div class="rodape__contatos">
       <p class="rodape__rotulo">Contato</p>
+      <div>
+        <p class="rodape__rotulo rodape__rotulo--miudo">Registro</p>
+        <p>{registro}</p>
+      </div>
+      {
+        endereco ? (
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">Endereço</p>
+            <p>{endereco}</p>
+          </div>
+        ) : null
+      }
+      {
+        telefoneComercial ? (
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">Telefone</p>
+            <p>{telefoneComercial.exibicao}</p>
+          </div>
+        ) : null
+      }
       {
         telefone && whatsapp ? (
           <div>
@@ -118,25 +135,29 @@ const igHref = urlInstagramSegura(instagramUrl)
             >
               {telefone}
             </a>
-            <a
-              href={whatsappSecundario}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-evento="clique_whatsapp"
-              data-origem="rodape"
-            >
-              {whatsappExtra.exibicao}
-            </a>
+            {
+              whatsappSecundario ? (
+                <a
+                  href={whatsappSecundario.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-evento="clique_whatsapp"
+                  data-origem="rodape"
+                >
+                  {whatsappSecundario.exibicao}
+                </a>
+              ) : null
+            }
             <p>Atendimento somente online.</p>
           </div>
         ) : null
       }
       {
-        igHref ? (
+        instagram ? (
           <div>
             <p class="rodape__rotulo rodape__rotulo--miudo">Instagram</p>
-            <a href={igHref} target="_blank" rel="noopener noreferrer">
-              @{instagramUsuario || 'instagram'}
+            <a href={instagram.url} target="_blank" rel="noopener noreferrer">
+              @{instagram.usuario || 'instagram'}
             </a>
           </div>
         ) : null
@@ -152,17 +173,27 @@ const igHref = urlInstagramSegura(instagramUrl)
       <div>
         <p class="rodape__rotulo rodape__rotulo--miudo">LinkedIn</p>
         <a href={linkedin.url} target="_blank" rel="noopener noreferrer">
-          {linkedin.nome}
+          {linkedin.rotulo}
         </a>
       </div>
+      {
+        redes.map((rede) => (
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">{rede.rotulo}</p>
+            <a href={rede.url} target="_blank" rel="noopener noreferrer">
+              {rede.rotulo}
+            </a>
+          </div>
+        ))
+      }
     </div>
   </div>
 
   <div class="rodape__base">
     <div class="envoltorio">
-      <p class="rodape__aviso">{avisoRodape}</p>
+      <p class="rodape__aviso">{aviso}</p>
       <p class="rodape__versiculo">
-        “A justiça, somente a justiça seguirás.” <cite>Deuteronômio 16:20</cite>
+        “{citacao.texto}” <cite>{citacao.fonte}</cite>
       </p>
       <div class="rodape__linha">
         <p class="rodape__copy">Advogada {marca} © {ano} Todos os Direitos Reservados</p>
