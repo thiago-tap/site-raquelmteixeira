@@ -77,7 +77,13 @@ const whatsapp = linkWhatsapp(dados)
               whatsapp && (
                 <>
                   {' '}
-                  <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-evento="clique_whatsapp"
+                    data-origem="artigo"
+                  >
                     Falar no WhatsApp
                   </a>
                 </>

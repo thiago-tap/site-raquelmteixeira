@@ -109,7 +109,14 @@ const esquema = {
           whatsapp && (
             <div class="hero__acoes">
               <p class="hero__cta-apoio">{hero.ctaApoio}</p>
-              <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              <a
+                class="btn"
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-evento="clique_whatsapp"
+                data-origem="hero"
+              >
                 {hero.ctaBotao}
               </a>
             </div>
@@ -161,7 +168,14 @@ const esquema = {
             <p class="convite__traco" aria-hidden="true"></p>
             <h2>{hero.ctaTitulo}</h2>
             <p>{hero.ctaApoio}</p>
-            <a class="convite__link" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <a
+              class="convite__link"
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_whatsapp"
+              data-origem="areas"
+            >
               {hero.ctaBotao}
             </a>
           </div>
@@ -180,7 +194,14 @@ const esquema = {
       {quemSou.paragrafos.map((p) => <p>{p}</p>)}
       {
         whatsapp && (
-          <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+          <a
+            class="btn"
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-evento="clique_whatsapp"
+            data-origem="sobre"
+          >
             Conversar sobre o seu caso
           </a>
         )
@@ -305,11 +326,23 @@ const esquema = {
           dados.contato?.whatsapp?.exibicao && whatsapp && (
             <p class="secao__apoio">
               WhatsApp:{' '}
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-evento="clique_whatsapp"
+                data-origem="contato"
+              >
                 {dados.contato.whatsapp.exibicao}
               </a>
               {' · '}
-              <a href={whatsappSecundario} target="_blank" rel="noopener noreferrer">
+              <a
+                href={whatsappSecundario}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-evento="clique_whatsapp"
+                data-origem="contato"
+              >
                 {whatsappExtra.exibicao}
               </a>
             </p>

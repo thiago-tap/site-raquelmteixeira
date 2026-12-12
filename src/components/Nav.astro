@@ -37,7 +37,14 @@ const { marca, whatsapp, temParcerias = false } = Astro.props
 
       {
         whatsapp && (
-          <a class="nav__cta" href={whatsapp} target="_blank" rel="noopener noreferrer">
+          <a
+            class="nav__cta"
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-evento="clique_whatsapp"
+            data-origem="nav"
+          >
             WhatsApp
           </a>
         )
@@ -76,6 +83,8 @@ const { marca, whatsapp, temParcerias = false } = Astro.props
           target="_blank"
           rel="noopener noreferrer"
           data-nav-link
+          data-evento="clique_whatsapp"
+          data-origem="nav"
         >
           WhatsApp
         </a>

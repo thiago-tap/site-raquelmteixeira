@@ -40,7 +40,14 @@ const descricao = `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
       <p class="secao__apoio">{area.apoio}</p>
       {
         whatsapp && (
-          <a class="btn btn--claro" href={whatsapp} target="_blank" rel="noopener noreferrer">
+          <a
+            class="btn btn--claro"
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-evento="clique_whatsapp"
+            data-origem="area"
+          >
             Falar sobre este assunto
           </a>
         )
@@ -87,7 +94,14 @@ const descricao = `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
       {
         whatsapp && (
           <p style="margin-top:2rem">
-            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <a
+              class="btn"
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_whatsapp"
+              data-origem="area"
+            >
               WhatsApp — {area.nome}
             </a>
           </p>
