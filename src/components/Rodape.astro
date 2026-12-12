@@ -109,10 +109,22 @@ const igHref = urlInstagramSegura(instagramUrl)
         telefone && whatsapp ? (
           <div>
             <p class="rodape__rotulo rodape__rotulo--miudo">WhatsApp</p>
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_whatsapp"
+              data-origem="rodape"
+            >
               {telefone}
             </a>
-            <a href={whatsappSecundario} target="_blank" rel="noopener noreferrer">
+            <a
+              href={whatsappSecundario}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_whatsapp"
+              data-origem="rodape"
+            >
               {whatsappExtra.exibicao}
             </a>
             <p>Atendimento somente online.</p>

@@ -55,7 +55,9 @@ const lista = [...areas].filter((a) => a.nome?.trim())
         Informe seu nome para continuar.
       </p>
 
-      <button type="submit" class="btn">Enviar pelo WhatsApp</button>
+      <button type="submit" class="btn" data-evento="clique_whatsapp" data-origem="formulario">
+        Enviar pelo WhatsApp
+      </button>
     </form>
   ) : (
     <p class="secao__apoio">Configure o WhatsApp no painel para liberar o formulário.</p>
