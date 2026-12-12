@@ -16,23 +16,78 @@ import {
   selos,
   whatsappExtra,
 } from '../data/legado'
-import { iconeDaArea } from '../lib/icones'
+import { iconeDaAreaOuPadrao } from '../lib/icones'
 import { ORIGEM } from '../lib/dominio'
 import {
   SEMENTES,
-  areasParaHome,
+  areasPublicadas,
   buscarVitrine,
   linkWhatsapp,
   marcaDoSite,
   textoDoPainel,
   urlMidiaVitrine,
+  whatsappAdicionalVisivel,
 } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
 const whatsapp = linkWhatsapp(dados)
-const whatsappSecundario = linkWhatsappExtra()
-const areas = areasParaHome(dados)
+const adicional = whatsappAdicionalVisivel(dados)
+const whatsappSecundario = adicional?.href || linkWhatsappExtra()
+const whatsappSecundarioExibicao = adicional?.exibicao || whatsappExtra.exibicao
+const areas = areasPublicadas(dados)
+const linhaAreas =
+  areas.map((area) => area.nome).join(' | ') ===
+  ['Direito de Família e Sucessões', 'Direito de Trânsito', 'Direito das Pessoas com TEA e PCD', 'Direito do Consumidor'].join(' | ')
+    ? hero.areas
+    : areas.map((area) => area.nome).join(' | ')
+const iconesSelo = ['atendimento', 'qualidade', 'referencia'] as const
+const selosPainel = (dados.inicio?.selos ?? []).filter((selo) => selo.linha?.trim())
+const selosVisiveis = selosPainel.length
+  ? selosPainel.map((selo, indice) => ({
+      linha: selo.linha?.trim() || '',
+      forte: selo.destaque?.trim() || '',
+      icone: iconesSelo[indice % iconesSelo.length],
+    }))
+  : selos
+function telefoneE164(numero?: string): string | undefined {
+  const digitos = numero?.replace(/\D/g, '')
+  if (!digitos) return undefined
+  return digitos.startsWith('55') ? `+${digitos}` : `+55${digitos}`
+}
+function identificador(registro?: string) {
+  if (!registro?.trim()) return { '@type': 'PropertyValue', name: 'OAB/DF', value: '27389' }
+  const oab = registro.match(/OAB\s*\/?\s*([A-Za-z]{2})?[^\d]*([\d.]+)/i)
+  if (oab?.[2]) {
+    return {
+      '@type': 'PropertyValue',
+      name: oab[1] ? `OAB/${oab[1].toUpperCase()}` : 'OAB',
+      value: oab[2].replace(/\./g, ''),
+    }
+  }
+  return { '@type': 'PropertyValue', name: 'Registro profissional', value: registro.trim() }
+}
+const instagramJson = dados.contato?.instagram?.url?.startsWith('https://')
+  ? dados.contato.instagram.url
+  : 'https://www.instagram.com/raquelmteixeira_adv/'
+const redesJson = (dados.contato?.redes ?? [])
+  .map((rede) => rede.url)
+  .filter((url): url is string => Boolean(url?.startsWith('https://')))
+const temLinkedinNoPainel = redesJson.some((url) => /linkedin\.com/i.test(url))
+const sameAs = [
+  ...new Set(
+    [
+      instagramJson,
+      ...redesJson,
+      ...(temLinkedinNoPainel ? [] : ['https://www.linkedin.com/in/raquel-moreira-teixeira-69a9a353/']),
+    ],
+  ),
+]
+const enderecoPainel = dados.contato?.endereco
+const telefoneJson =
+  telefoneE164(dados.contato?.telefone?.numero) ||
+  telefoneE164(dados.contato?.whatsapp?.numero) ||
+  '+5561993695984'
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
 const parcerias = [...(dados.parcerias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
 const artigos = juntarArtigos(dados.blog, marca)
@@ -84,25 +139,22 @@ const escritorio = {
   name: marca,
   url: `${ORIGEM}/`,
   image: `${ORIGEM}/marca.png`,
-  telephone: '+5561993695984',
+  telephone: telefoneJson,
   email: dados.contato?.email || 'contato@raquelmteixeira.adv.br',
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Brasília',
-    addressRegion: 'DF',
+    ...(enderecoPainel?.linha ? { streetAddress: enderecoPainel.linha } : {}),
+    addressLocality: enderecoPainel?.cidade || dados.identidade?.cidade || 'Brasília',
+    addressRegion: enderecoPainel?.uf || dados.identidade?.uf || 'DF',
+    ...(enderecoPainel?.cep ? { postalCode: enderecoPainel.cep } : {}),
     addressCountry: 'BR',
   },
   areaServed: 'BR',
   availableLanguage: 'pt-BR',
   description: descricaoSeo,
-  identifier: { '@type': 'PropertyValue', name: 'OAB/DF', value: '27389' },
-  sameAs: ['https://www.instagram.com/raquelmteixeira_adv/'],
-  knowsAbout: [
-    'Direito de Família e Sucessões',
-    'Direito de Trânsito',
-    'Direitos das pessoas com TEA e PCD',
-    'Direito do Consumidor',
-  ],
+  identifier: identificador(dados.identidade?.registroProfissional),
+  sameAs,
+  knowsAbout: areas.map((area) => area.nome),
 }
 const esquema = {
   '@context': 'https://schema.org',
@@ -151,6 +203,14 @@ const esquema = {
           {
             especialidadeHero ? (
               <span>{especialidadeHero}</span>
+            ) : dados.identidade?.registroProfissional ? (
+              <>
+                <span>
+                  {dados.identidade.registroProfissional}
+                  {dados.identidade.cidade ? ` · ${dados.identidade.cidade}` : ''} ·
+                </span>
+                <span>Atendimento online</span>
+              </>
             ) : (
               <>
                 <span>OAB/DF 27.389 · Brasília ·</span>
@@ -160,7 +220,7 @@ const esquema = {
           }
         </p>
         <h1 class="hero__titulo">{tituloHero}</h1>
-        <p class="hero__areas">{hero.areas}</p>
+        <p class="hero__areas">{linhaAreas}</p>
         {hero.paragrafos.map((p) => <p class="hero__frase">{p}</p>)}
         {
           whatsapp && (
@@ -193,7 +253,7 @@ const esquema = {
         {
           areas.map((area) => (
             <a class="card-area" href={area.temPagina ? area.rota : '/#contato'}>
-              <Icone nome={iconeDaArea[area.slug]} />
+              <Icone nome={iconeDaAreaOuPadrao(area.slug)} />
               <h3 class="card-area__nome">{area.nome}</h3>
               <p class="card-area__resumo">{area.resumo}</p>
               <span class="card-area__link">
@@ -210,7 +270,7 @@ const esquema = {
     <div class="envoltorio">
       <div class="grade-selos">
         {
-          selos.map((selo) => (
+          selosVisiveis.map((selo) => (
             <p class="selo">
               <Icone nome={selo.icone} />
               {selo.linha}
@@ -392,16 +452,20 @@ const esquema = {
               >
                 {dados.contato.whatsapp.exibicao}
               </a>
-              {' · '}
-              <a
-                href={whatsappSecundario}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-evento="clique_whatsapp"
-                data-origem="contato"
-              >
-                {whatsappExtra.exibicao}
-              </a>
+              {whatsappSecundario ? (
+                <>
+                  {' · '}
+                  <a
+                    href={whatsappSecundario}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-evento="clique_whatsapp"
+                    data-origem="contato"
+                  >
+                    {whatsappSecundarioExibicao}
+                  </a>
+                </>
+              ) : null}
             </p>
           )
         }

@@ -12,9 +12,10 @@ import Flutuantes from '../components/Flutuantes.astro'
 import Nav from '../components/Nav.astro'
 import Rodape from '../components/Rodape.astro'
 import TagsGoogle from '../components/TagsGoogle.astro'
+import { avisoRodape, linkWhatsappExtra, linkedin as linkedinLegado, whatsappExtra } from '../data/legado'
 import { origemCanonica } from '../lib/dominio'
 import type { Vitrine } from '../lib/vitrine'
-import { marcaDoSite, urlMidiaVitrine } from '../lib/vitrine'
+import { areasPublicadas, marcaDoSite, urlMidiaVitrine, whatsappAdicionalVisivel } from '../lib/vitrine'
 
 type Props = {
   titulo: string
@@ -59,6 +60,34 @@ const instagramUrl = (() => {
 const gaId = dados.analytics?.gaId?.trim() || ''
 const gtmId = dados.analytics?.gtmId?.trim() || ''
 const temParcerias = (dados.parcerias?.length ?? 0) > 0
+const areasNav = areasPublicadas(dados).map((area) => ({
+  nome: area.rotuloMenu,
+  rota: area.temPagina ? area.rota : '/#contato',
+}))
+const adicional = whatsappAdicionalVisivel(dados)
+const whatsappExtraHref = adicional?.href || linkWhatsappExtra()
+const whatsappExtraExibicao = adicional?.exibicao || whatsappExtra.exibicao
+const redesPainel = (dados.contato?.redes ?? []).flatMap((rede) => {
+  const rotulo = rede.rotulo?.trim()
+  const url = rede.url?.trim()
+  return rotulo && url?.startsWith('https://') ? [{ rotulo, url }] : []
+})
+const linkedinPainel = redesPainel.find(
+  (rede) => /linkedin\.com/i.test(rede.url) || /linkedin/i.test(rede.rotulo),
+)
+const linkedinNome = linkedinPainel?.rotulo || linkedinLegado.nome
+const linkedinUrl = linkedinPainel?.url || linkedinLegado.url
+const redes = redesPainel.filter((rede) => rede !== linkedinPainel && !/instagram\.com|instagr\.am/i.test(rede.url))
+const enderecoPartes = [
+  dados.contato?.endereco?.linha,
+  dados.contato?.endereco?.complemento,
+  [dados.contato?.endereco?.cidade, dados.contato?.endereco?.uf].filter(Boolean).join('/'),
+  dados.contato?.endereco?.cep,
+].filter(Boolean)
+const endereco = enderecoPartes.join(' · ')
+const aviso = dados.rodape?.aviso || avisoRodape
+const citacao = dados.rodape?.citacao || 'A justiça, somente a justiça seguirás.'
+const citacaoFonte = dados.rodape?.citacaoFonte || 'Deuteronômio 16:20'
 ---
 
 <!doctype html>
@@ -96,7 +125,7 @@ const temParcerias = (dados.parcerias?.length ?? 0) > 0
   <body>
     <TagsGoogle onde="body" gaId={gaId} gtmId={gtmId} />
     <div class="pagina">
-      <Nav marca={marca} whatsapp={whatsapp} temParcerias={temParcerias} />
+      <Nav marca={marca} whatsapp={whatsapp} temParcerias={temParcerias} areas={areasNav} />
       <main>
         <slot />
       </main>
@@ -109,6 +138,16 @@ const temParcerias = (dados.parcerias?.length ?? 0) > 0
         instagramUrl={instagramUrl || undefined}
         instagramUsuario={instagramUsuario || undefined}
         mostrarCookies={Boolean(gaId || gtmId)}
+        areas={areasNav}
+        whatsappExtraHref={whatsappExtraHref || undefined}
+        whatsappExtraExibicao={whatsappExtraExibicao}
+        linkedinNome={linkedinNome}
+        linkedinUrl={linkedinUrl}
+        redes={redes}
+        endereco={endereco || undefined}
+        aviso={aviso}
+        citacao={citacao}
+        citacaoFonte={citacaoFonte}
       />
     </div>
     <Flutuantes whatsapp={whatsapp} />
