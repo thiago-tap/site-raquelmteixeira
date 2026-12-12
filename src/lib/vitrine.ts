@@ -20,7 +20,12 @@ export type Vitrine = {
   analytics?: { gaId?: string; gtmId?: string }
   marca?: {
     monograma?: { url?: string; fontesAoVivo?: { base?: { src: string }; computador?: { src: string } } }
-    imagemSocial?: { url?: string; fontesAoVivo?: { base?: { src: string }; computador?: { src: string } } }
+    imagemSocial?: {
+      url?: string
+      largura?: number
+      altura?: number
+      fontesAoVivo?: { base?: { src: string }; computador?: { src: string } }
+    }
   }
   fotos?: {
     'sobre-retrato'?: {
@@ -30,6 +35,8 @@ export type Vitrine = {
   inicio?: {
     especialidade?: string
     frase?: string
+    comoFuncionaTitulo?: string
+    comoFuncionaIntro?: string
   }
   sobre?: {
     titulo?: string
@@ -37,6 +44,7 @@ export type Vitrine = {
     resumo?: string
     apresentacao?: string
     estilo?: string
+    corpo?: string
     numeros?: Array<{ valor: number; rotulo: string }>
   }
   diferenciais?: Array<{
@@ -163,28 +171,75 @@ function analyticsMesclado(dados: Vitrine): { gaId: string; gtmId: string } {
   }
 }
 
-function aindaSeedFotografo(dados: Vitrine): boolean {
-  const texto = `${dados.identidade?.especialidade || ''} ${dados.inicio?.especialidade || ''} ${dados.sobre?.resumo || ''}`
-  return /fotografia|fotógrafo|fotografa/i.test(texto)
+const SEMENTES = {
+  especialidade: ['Fotografia de casamento'],
+  complemento: ['FOTOGRAFIA'],
+  frase: ['O seu dia, contado com verdade e leveza.'],
+  tituloSobre: ['Sobre Raquel'],
+  descricaoPrefixo: 'Raquel Moreira Teixeira: fotografia de casamento em Brasília/DF',
+  resumoPrefixo: 'Sou Raquel Moreira Teixeira, fotógrafo(a)',
+  whatsappTrecho: 'cobertura do meu casamento',
+  pacote: 'Essencial',
+} as const
+
+/**
+ * Valor do painel. Igual a uma semente de fotografia conta como vazio.
+ * Texto real da cliente vale mesmo se contiver “casamento”.
+ */
+export function textoDoPainel(
+  valor: unknown,
+  regra?: { exatos?: readonly string[]; prefixo?: string; contem?: string },
+): string | undefined {
+  if (typeof valor !== 'string') return undefined
+  const texto = valor.trim()
+  if (!texto) return undefined
+  if (regra?.exatos?.includes(texto)) return undefined
+  if (regra?.prefixo && texto.startsWith(regra.prefixo)) return undefined
+  if (regra?.contem && texto.includes(regra.contem)) return undefined
+  return texto
+}
+
+function pacoteDeSemente(nome: string | undefined): boolean {
+  return (nome || '').trim() === SEMENTES.pacote
 }
 
 function mesclarComFallback(dados: Vitrine): Vitrine {
-  const seedFoto = aindaSeedFotografo(dados)
-  const identidade = seedFoto
-    ? {
-        ...fallback.identidade,
-        cidade: dados.identidade?.cidade?.trim() || fallback.identidade?.cidade,
-        uf: dados.identidade?.uf?.trim() || fallback.identidade?.uf,
-      }
-    : { ...fallback.identidade, ...dados.identidade }
+  const especialidade =
+    textoDoPainel(dados.inicio?.especialidade, { exatos: SEMENTES.especialidade }) ||
+    textoDoPainel(dados.identidade?.especialidade, { exatos: SEMENTES.especialidade })
+  const frase =
+    textoDoPainel(dados.inicio?.frase, { exatos: SEMENTES.frase }) ||
+    textoDoPainel(dados.identidade?.frase, { exatos: SEMENTES.frase })
+  const descricao = textoDoPainel(dados.identidade?.descricao, { prefixo: SEMENTES.descricaoPrefixo })
+  const tituloSeo = textoDoPainel(dados.identidade?.tituloSeo)
+  const tituloSobre = textoDoPainel(dados.sobre?.titulo, { exatos: SEMENTES.tituloSobre })
+  const resumoSobre = textoDoPainel(dados.sobre?.resumo, { prefixo: SEMENTES.resumoPrefixo })
+  const mensagemWhatsapp = textoDoPainel(dados.contato?.whatsapp?.mensagem, { contem: SEMENTES.whatsappTrecho })
 
-  const inicio = seedFoto
-    ? { ...fallback.inicio }
-    : { ...fallback.inicio, ...dados.inicio }
+  const identidade = {
+    ...fallback.identidade,
+    ...dados.identidade,
+    especialidade: especialidade || fallback.identidade?.especialidade,
+    frase: frase || fallback.identidade?.frase,
+    descricao: descricao || fallback.identidade?.descricao,
+    tituloSeo: tituloSeo || fallback.identidade?.tituloSeo,
+    cidade: dados.identidade?.cidade?.trim() || fallback.identidade?.cidade,
+    uf: dados.identidade?.uf?.trim() || fallback.identidade?.uf,
+  }
 
-  const sobre = seedFoto
-    ? { ...fallback.sobre }
-    : { ...fallback.sobre, ...dados.sobre }
+  const inicio = {
+    ...fallback.inicio,
+    ...dados.inicio,
+    especialidade: especialidade || fallback.inicio?.especialidade,
+    frase: frase || fallback.inicio?.frase,
+  }
+
+  const sobre = {
+    ...fallback.sobre,
+    ...dados.sobre,
+    titulo: tituloSobre || fallback.sobre?.titulo,
+    resumo: resumoSobre || fallback.sobre?.resumo,
+  }
 
   return {
     ...fallback,
@@ -198,16 +253,13 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
     pacotes: dados.pacotes && dados.pacotes.length >= 1 ? dados.pacotes : fallback.pacotes,
     depoimentos: dados.depoimentos?.length ? dados.depoimentos : fallback.depoimentos,
     contato: {
-      whatsapp: seedFoto
-        ? {
-            ...fallback.contato?.whatsapp,
-            numero: dados.contato?.whatsapp?.numero || fallback.contato?.whatsapp?.numero,
-            exibicao: dados.contato?.whatsapp?.exibicao || fallback.contato?.whatsapp?.exibicao,
-          }
-        : {
-            ...fallback.contato?.whatsapp,
-            ...dados.contato?.whatsapp,
-          },
+      whatsapp: {
+        ...fallback.contato?.whatsapp,
+        ...dados.contato?.whatsapp,
+        numero: dados.contato?.whatsapp?.numero || fallback.contato?.whatsapp?.numero,
+        exibicao: dados.contato?.whatsapp?.exibicao || fallback.contato?.whatsapp?.exibicao,
+        mensagem: mensagemWhatsapp || fallback.contato?.whatsapp?.mensagem,
+      },
       instagram: { ...fallback.contato?.instagram, ...dados.contato?.instagram },
       email: dados.contato?.email || fallback.contato?.email,
     },
@@ -334,7 +386,7 @@ export function urlRetratoSobre(dados: Vitrine): string | undefined {
 export function areasParaHome(dados: Vitrine): Array<AreaDef & { pacoteId?: string }> {
   return areas
     .map((area) => {
-      const pacote = dados.pacotes?.find((p) => areaPorPacoteNome(p.nome)?.slug === area.slug)
+      const pacote = dados.pacotes?.find((p) => !pacoteDeSemente(p.nome) && areaPorPacoteNome(p.nome)?.slug === area.slug)
       if (!pacote) return area
       return {
         ...area,

@@ -5,6 +5,7 @@ import CarrosselArtigos from '../components/CarrosselArtigos.astro'
 import FormularioContato from '../components/FormularioContato.astro'
 import Icone from '../components/Icone.astro'
 import { juntarArtigos } from '../data/artigos'
+import { fallback } from '../data/fallback'
 import {
   comoFunciona,
   diferenciais,
@@ -17,7 +18,7 @@ import {
 } from '../data/legado'
 import { iconeDaArea } from '../lib/icones'
 import { ORIGEM } from '../lib/dominio'
-import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite, urlMidiaVitrine } from '../lib/vitrine'
+import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite, textoDoPainel, urlMidiaVitrine } from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
@@ -27,9 +28,39 @@ const areas = areasParaHome(dados)
 const faq = [...(dados.faq || [])].sort((a, b) => a.ordem - b.ordem)
 const parcerias = [...(dados.parcerias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
 const artigos = juntarArtigos(dados.blog, marca)
-const tituloSeo = 'Raquel Moreira Teixeira | Advogada OAB/DF'
-const descricaoSeo =
+const tituloPadrao = 'Raquel Moreira Teixeira | Advogada OAB/DF'
+const descricaoPadrao =
   'Advogada em Brasília, OAB/DF 27.389. Família e sucessões, trânsito, direitos de pessoas com TEA e PCD, e consumidor. Atendimento somente online.'
+const tituloSeo =
+  dados.identidade?.tituloSeo && dados.identidade.tituloSeo !== fallback.identidade?.tituloSeo
+    ? dados.identidade.tituloSeo
+    : tituloPadrao
+const descricaoSeo =
+  dados.identidade?.descricao && dados.identidade.descricao !== fallback.identidade?.descricao
+    ? dados.identidade.descricao
+    : descricaoPadrao
+const frasePainel = textoDoPainel(dados.inicio?.frase, { exatos: ['O seu dia, contado com verdade e leveza.'] })
+const tituloHero = frasePainel && frasePainel !== fallback.inicio?.frase ? frasePainel : hero.titulo
+const sobreTitulo =
+  dados.sobre?.titulo && dados.sobre.titulo !== fallback.sobre?.titulo ? dados.sobre.titulo : quemSou.titulo
+const sobreNome =
+  dados.sobre?.subtitulo && dados.sobre.subtitulo !== fallback.sobre?.subtitulo
+    ? dados.sobre.subtitulo
+    : quemSou.nome
+const sobreParagrafos = dados.sobre?.corpo?.trim()
+  ? dados.sobre.corpo.trim().split(/\n\n+/)
+  : quemSou.paragrafos
+const passos =
+  dados.comoFunciona?.length && JSON.stringify(dados.comoFunciona) !== JSON.stringify(fallback.comoFunciona)
+    ? dados.comoFunciona
+    : comoFunciona.passos
+const tituloComo =
+  dados.inicio?.comoFuncionaTitulo?.trim() || comoFunciona.titulo
+const introComo = dados.inicio?.comoFuncionaIntro?.trim() || comoFunciona.intro
+const listaDiferenciais =
+  dados.diferenciais?.length && JSON.stringify(dados.diferenciais) !== JSON.stringify(fallback.diferenciais)
+    ? dados.diferenciais
+    : diferenciais
 const escritorio = {
   '@type': 'LegalService',
   name: marca,
@@ -102,7 +133,7 @@ const esquema = {
           <span>OAB/DF 27.389 · Brasília ·</span>
           <span>Atendimento online</span>
         </p>
-        <h1 class="hero__titulo">{hero.titulo}</h1>
+        <h1 class="hero__titulo">{tituloHero}</h1>
         <p class="hero__areas">{hero.areas}</p>
         {hero.paragrafos.map((p) => <p class="hero__frase">{p}</p>)}
         {
@@ -188,10 +219,10 @@ const esquema = {
     <div class="envoltorio sobre-texto">
       <header class="secao__cabeca">
         <p class="secao__olho">Quem sou</p>
-        <h2 class="secao__titulo">{quemSou.titulo}</h2>
-        <p class="secao__apoio">{quemSou.nome}</p>
+        <h2 class="secao__titulo">{sobreTitulo}</h2>
+        <p class="secao__apoio">{sobreNome}</p>
       </header>
-      {quemSou.paragrafos.map((p) => <p>{p}</p>)}
+      {sobreParagrafos.map((p) => <p>{p}</p>)}
       {
         whatsapp && (
           <a
@@ -213,12 +244,12 @@ const esquema = {
     <div class="envoltorio">
       <header class="secao__cabeca">
         <p class="secao__olho">Atendimento</p>
-        <h2 class="secao__titulo">{comoFunciona.titulo}</h2>
-        <p class="secao__apoio">{comoFunciona.intro}</p>
+        <h2 class="secao__titulo">{tituloComo}</h2>
+        <p class="secao__apoio">{introComo}</p>
       </header>
       <ol class="circulos">
         {
-          comoFunciona.passos.map((passo, i) => (
+          passos.map((passo, i) => (
             <li>
               <span class="circulo">{i + 1}</span>
               <h3>{passo.titulo}</h3>
@@ -238,7 +269,7 @@ const esquema = {
       </header>
       <div class="grade-texto">
         {
-          diferenciais.map((item) => (
+          listaDiferenciais.map((item) => (
             <article>
               <h3>{item.titulo}</h3>
               <p>{item.texto}</p>
