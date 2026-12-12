@@ -1,5 +1,6 @@
 import { avisoRodape, linkedin, mensagemWhatsapp, selos, whatsappExtra } from '../data/legado'
 import { origemCanonica } from './dominio'
+import { addressDoJsonLd, textoDoEndereco } from './endereco'
 import type { NomeIcone } from './icones'
 import { digitosComPais, exibicaoDeNumero, telefoneE164 } from './telefone'
 import { marcaDoSite, textoDoPainel, type Vitrine } from './vitrine'
@@ -148,15 +149,7 @@ export function instagramDoSite(dados: Vitrine): { usuario: string; url: string 
 }
 
 export function enderecoVisivel(dados: Vitrine): string | undefined {
-  const endereco = dados.contato?.endereco
-  const linha = texto(endereco?.linha)
-  if (!linha) return undefined
-  const cidade = texto(endereco?.cidade) || texto(dados.identidade?.cidade)
-  const uf = texto(endereco?.uf) || texto(dados.identidade?.uf)
-  const cidadeUf = [cidade, uf].filter(Boolean).join('/')
-  return [linha, texto(endereco?.complemento), cidadeUf || undefined, texto(endereco?.cep)]
-    .filter((parte): parte is string => Boolean(parte))
-    .join(' · ')
+  return textoDoEndereco(dados.contato?.endereco)
 }
 
 export function avisoVisivel(dados: Vitrine): string {
@@ -206,10 +199,6 @@ export function esquemaDoEscritorio(
   const marca = marcaDoSite(dados)
   const telefone =
     telefoneE164(dados.contato?.telefone?.numero) || telefoneE164(dados.contato?.whatsapp?.numero)
-  const endereco = dados.contato?.endereco
-  const cidade = texto(endereco?.cidade) || texto(dados.identidade?.cidade) || 'Brasília'
-  const uf = texto(endereco?.uf) || texto(dados.identidade?.uf) || 'DF'
-  const rua = [texto(endereco?.linha), texto(endereco?.complemento)].filter(Boolean).join(', ')
   const email = texto(dados.contato?.email)
   return {
     '@type': ['LegalService', 'Attorney'],
@@ -218,14 +207,7 @@ export function esquemaDoEscritorio(
     image: `${origem}/marca.png`,
     ...(telefone ? { telephone: telefone } : {}),
     ...(email ? { email } : {}),
-    address: {
-      '@type': 'PostalAddress',
-      ...(rua ? { streetAddress: rua } : {}),
-      addressLocality: cidade,
-      addressRegion: uf,
-      ...(texto(endereco?.cep) ? { postalCode: texto(endereco?.cep) } : {}),
-      addressCountry: 'BR',
-    },
+    address: addressDoJsonLd(dados.contato?.endereco, dados.identidade),
     areaServed: 'BR',
     availableLanguage: 'pt-BR',
     description: opcoes.descricao,
