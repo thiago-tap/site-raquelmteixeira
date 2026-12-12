@@ -54,6 +54,12 @@ export function destinoDoCaminho(url: URL): { para: string; status: 301 | 308 } 
     return { para: `${url.pathname}/${url.search}`, status: 308 }
   }
 
+  // Artigo em /conteudo/<slug>. Arquivo estático (tea.png) fica de fora.
+  const artigo = /^\/conteudo\/([^/.]+)$/.exec(url.pathname)
+  if (artigo) {
+    return { para: `${url.pathname}/${url.search}`, status: 308 }
+  }
+
   return null
 }
 
