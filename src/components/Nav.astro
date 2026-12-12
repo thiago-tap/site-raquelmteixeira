@@ -3,9 +3,10 @@ type Props = {
   marca: string
   whatsapp: string | null
   temParcerias?: boolean
+  areas?: Array<{ nome: string; rota: string }>
 }
 
-const { marca, whatsapp, temParcerias = false } = Astro.props
+const { marca, whatsapp, temParcerias = false, areas = [] } = Astro.props
 ---
 
 <div class="nav-shell" data-nav>
@@ -26,6 +27,11 @@ const { marca, whatsapp, temParcerias = false } = Astro.props
       <nav class="nav__desktop" aria-label="Principal">
         <ul class="nav__links">
           <li><a href="/#areas">Áreas</a></li>
+          {areas.map((area) => (
+            <li>
+              <a href={area.rota}>{area.nome}</a>
+            </li>
+          ))}
           <li><a href="/conteudo/">Conteúdo</a></li>
           <li><a href="/#como-funciona">Como funciona</a></li>
           <li><a href="/#sobre">Quem sou</a></li>
@@ -67,6 +73,13 @@ const { marca, whatsapp, temParcerias = false } = Astro.props
     <nav aria-label="Menu mobile">
       <ul class="nav__links nav__links--mobile">
         <li><a href="/#areas" data-nav-link>Áreas</a></li>
+        {areas.map((area) => (
+          <li>
+            <a href={area.rota} data-nav-link>
+              {area.nome}
+            </a>
+          </li>
+        ))}
         <li><a href="/conteudo/" data-nav-link>Conteúdo</a></li>
         <li><a href="/#como-funciona" data-nav-link>Como funciona</a></li>
         <li><a href="/#sobre" data-nav-link>Quem sou</a></li>

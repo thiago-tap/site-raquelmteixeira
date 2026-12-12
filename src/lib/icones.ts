@@ -18,3 +18,8 @@ export const iconeDaArea: Record<AreaSlug, NomeIcone> = {
   'tea-e-pcd': 'coracao',
   consumidor: 'aperto',
 }
+
+export function iconeDaAreaOuPadrao(slug: string): NomeIcone {
+  if (slug in iconeDaArea) return iconeDaArea[slug as AreaSlug]
+  return 'martelo'
+}

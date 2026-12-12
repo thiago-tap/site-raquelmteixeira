@@ -10,19 +10,47 @@ type Props = {
   instagramUrl?: string
   instagramUsuario?: string
   mostrarCookies?: boolean
+  areas?: Array<{ nome: string; rota: string }>
+  whatsappExtraHref?: string
+  whatsappExtraExibicao?: string
+  linkedinNome?: string
+  linkedinUrl?: string
+  redes?: Array<{ rotulo: string; url: string }>
+  endereco?: string
+  aviso?: string
+  citacao?: string
+  citacaoFonte?: string
 }
 
-const { marca, frase, telefone, whatsapp, email, instagramUrl, instagramUsuario, mostrarCookies = false } =
-  Astro.props
+const {
+  marca,
+  frase,
+  telefone,
+  whatsapp,
+  email,
+  instagramUrl,
+  instagramUsuario,
+  mostrarCookies = false,
+  areas = [],
+  whatsappExtraHref = linkWhatsappExtra(),
+  whatsappExtraExibicao = whatsappExtra.exibicao,
+  linkedinNome = linkedin.nome,
+  linkedinUrl = linkedin.url,
+  redes = [],
+  endereco,
+  aviso = avisoRodape,
+  citacao = 'A justiça, somente a justiça seguirás.',
+  citacaoFonte = 'Deuteronômio 16:20',
+} = Astro.props
 const ano = new Date().getFullYear()
-
-const areas = [
-  { nome: 'Família', rota: '/familia-e-sucessoes/' },
-  { nome: 'Trânsito', rota: '/transito/' },
-  { nome: 'TEA e PCD', rota: '/tea-e-pcd/' },
-  { nome: 'Consumidor', rota: '/consumidor/' },
-]
-const whatsappSecundario = linkWhatsappExtra()
+const areasDoRodape = areas.length
+  ? areas
+  : [
+      { nome: 'Família', rota: '/familia-e-sucessoes/' },
+      { nome: 'Trânsito', rota: '/transito/' },
+      { nome: 'TEA e PCD', rota: '/tea-e-pcd/' },
+      { nome: 'Consumidor', rota: '/consumidor/' },
+    ]
 
 function urlInstagramSegura(bruta?: string): string | undefined {
   if (!bruta?.trim()) return undefined
@@ -64,7 +92,7 @@ const igHref = urlInstagramSegura(instagramUrl)
     <nav class="rodape__nav" aria-label="Atuação">
       <p class="rodape__rotulo">Atuação</p>
       <ul>
-        {areas.map((a) => (
+        {areasDoRodape.map((a) => (
           <li>
             <a href={a.rota}>{a.nome}</a>
           </li>
@@ -118,16 +146,20 @@ const igHref = urlInstagramSegura(instagramUrl)
             >
               {telefone}
             </a>
-            <a
-              href={whatsappSecundario}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-evento="clique_whatsapp"
-              data-origem="rodape"
-            >
-              {whatsappExtra.exibicao}
-            </a>
-            <p>Atendimento somente online.</p>
+            {
+              whatsappExtraHref ? (
+                <a
+                  href={whatsappExtraHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-evento="clique_whatsapp"
+                  data-origem="rodape"
+                >
+                  {whatsappExtraExibicao}
+                </a>
+              ) : null
+            }
+            {endereco ? <p>{endereco}</p> : <p>Atendimento somente online.</p>}
           </div>
         ) : null
       }
@@ -149,20 +181,34 @@ const igHref = urlInstagramSegura(instagramUrl)
           </div>
         ) : null
       }
-      <div>
-        <p class="rodape__rotulo rodape__rotulo--miudo">LinkedIn</p>
-        <a href={linkedin.url} target="_blank" rel="noopener noreferrer">
-          {linkedin.nome}
-        </a>
-      </div>
+      {
+        linkedinUrl ? (
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">LinkedIn</p>
+            <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
+              {linkedinNome}
+            </a>
+          </div>
+        ) : null
+      }
+      {
+        redes.map((rede) => (
+          <div>
+            <p class="rodape__rotulo rodape__rotulo--miudo">{rede.rotulo}</p>
+            <a href={rede.url} target="_blank" rel="noopener noreferrer">
+              {rede.rotulo}
+            </a>
+          </div>
+        ))
+      }
     </div>
   </div>
 
   <div class="rodape__base">
     <div class="envoltorio">
-      <p class="rodape__aviso">{avisoRodape}</p>
+      <p class="rodape__aviso">{aviso}</p>
       <p class="rodape__versiculo">
-        “A justiça, somente a justiça seguirás.” <cite>Deuteronômio 16:20</cite>
+        “{citacao}” <cite>{citacaoFonte}</cite>
       </p>
       <div class="rodape__linha">
         <p class="rodape__copy">Advogada {marca} © {ano} Todos os Direitos Reservados</p>
