@@ -171,74 +171,69 @@ function analyticsMesclado(dados: Vitrine): { gaId: string; gtmId: string } {
   }
 }
 
-const SEMENTES = {
+export const SEMENTES = {
   especialidade: ['Fotografia de casamento'],
   complemento: ['FOTOGRAFIA'],
   frase: ['O seu dia, contado com verdade e leveza.'],
   tituloSobre: ['Sobre Raquel'],
-  descricaoPrefixo: 'Raquel Moreira Teixeira: fotografia de casamento em Brasília/DF',
-  resumoPrefixo: 'Sou Raquel Moreira Teixeira, fotógrafo(a)',
-  whatsappTrecho: 'cobertura do meu casamento',
+  descricao: [
+    'Raquel Moreira Teixeira: fotografia de casamento em Brasília/DF. Pacotes, portfólio e conversa pelo WhatsApp.',
+  ],
+  resumo: [
+    'Sou Raquel Moreira Teixeira, fotógrafo(a) de casamentos em Brasília. Registro o que importa: olhar, gesto e a história do casal — sem pose forçada.',
+  ],
+  whatsapp: ['Olá, Raquel! Vi seu site e gostaria de saber mais sobre a cobertura do meu casamento.'],
   pacote: 'Essencial',
 } as const
 
 /**
- * Valor do painel. Igual a uma semente de fotografia conta como vazio.
- * Texto real da cliente vale mesmo se contiver “casamento”.
+ * Valor do painel. Só a semente inteira, igual ao texto, conta como vazia.
+ * Um texto da cliente que apenas começa igual ou cita “casamento” permanece.
  */
-export function textoDoPainel(
-  valor: unknown,
-  regra?: { exatos?: readonly string[]; prefixo?: string; contem?: string },
-): string | undefined {
+export function textoDoPainel(valor: unknown, regra?: { exatos?: readonly string[] }): string | undefined {
   if (typeof valor !== 'string') return undefined
   const texto = valor.trim()
   if (!texto) return undefined
   if (regra?.exatos?.includes(texto)) return undefined
-  if (regra?.prefixo && texto.startsWith(regra.prefixo)) return undefined
-  if (regra?.contem && texto.includes(regra.contem)) return undefined
   return texto
+}
+
+function textoOu(valor: unknown, exatos: readonly string[], reserva: string | undefined): string | undefined {
+  return textoDoPainel(valor, { exatos }) || reserva
 }
 
 function pacoteDeSemente(nome: string | undefined): boolean {
   return (nome || '').trim() === SEMENTES.pacote
 }
 
-function mesclarComFallback(dados: Vitrine): Vitrine {
-  const especialidade =
-    textoDoPainel(dados.inicio?.especialidade, { exatos: SEMENTES.especialidade }) ||
-    textoDoPainel(dados.identidade?.especialidade, { exatos: SEMENTES.especialidade })
-  const frase =
-    textoDoPainel(dados.inicio?.frase, { exatos: SEMENTES.frase }) ||
-    textoDoPainel(dados.identidade?.frase, { exatos: SEMENTES.frase })
-  const descricao = textoDoPainel(dados.identidade?.descricao, { prefixo: SEMENTES.descricaoPrefixo })
-  const tituloSeo = textoDoPainel(dados.identidade?.tituloSeo)
-  const tituloSobre = textoDoPainel(dados.sobre?.titulo, { exatos: SEMENTES.tituloSobre })
-  const resumoSobre = textoDoPainel(dados.sobre?.resumo, { prefixo: SEMENTES.resumoPrefixo })
-  const mensagemWhatsapp = textoDoPainel(dados.contato?.whatsapp?.mensagem, { contem: SEMENTES.whatsappTrecho })
-
+export function mesclarComFallback(dados: Vitrine): Vitrine {
   const identidade = {
     ...fallback.identidade,
     ...dados.identidade,
-    especialidade: especialidade || fallback.identidade?.especialidade,
-    frase: frase || fallback.identidade?.frase,
-    descricao: descricao || fallback.identidade?.descricao,
-    tituloSeo: tituloSeo || fallback.identidade?.tituloSeo,
-    cidade: dados.identidade?.cidade?.trim() || fallback.identidade?.cidade,
-    uf: dados.identidade?.uf?.trim() || fallback.identidade?.uf,
+    especialidade: textoOu(dados.identidade?.especialidade, SEMENTES.especialidade, fallback.identidade?.especialidade),
+    frase: textoOu(dados.identidade?.frase, SEMENTES.frase, fallback.identidade?.frase),
+    descricao: textoOu(dados.identidade?.descricao, SEMENTES.descricao, fallback.identidade?.descricao),
+    tituloSeo: textoDoPainel(dados.identidade?.tituloSeo) || fallback.identidade?.tituloSeo,
+    cidade: textoDoPainel(dados.identidade?.cidade) || fallback.identidade?.cidade,
+    uf: textoDoPainel(dados.identidade?.uf) || fallback.identidade?.uf,
   }
 
   const inicio = {
     ...fallback.inicio,
     ...dados.inicio,
-    especialidade: especialidade || fallback.inicio?.especialidade,
-    frase: frase || fallback.inicio?.frase,
+    especialidade: textoOu(dados.inicio?.especialidade, SEMENTES.especialidade, fallback.inicio?.especialidade),
+    frase: textoOu(dados.inicio?.frase, SEMENTES.frase, fallback.inicio?.frase),
+    comoFuncionaTitulo: textoDoPainel(dados.inicio?.comoFuncionaTitulo),
+    comoFuncionaIntro: textoDoPainel(dados.inicio?.comoFuncionaIntro),
   }
 
   const sobre = {
     ...fallback.sobre,
     ...dados.sobre,
-    titulo: tituloSobre || fallback.sobre?.titulo,
-    resumo: resumoSobre || fallback.sobre?.resumo,
+    titulo: textoOu(dados.sobre?.titulo, SEMENTES.tituloSobre, fallback.sobre?.titulo),
+    subtitulo: textoOu(dados.sobre?.subtitulo, SEMENTES.complemento, fallback.sobre?.subtitulo),
+    resumo: textoOu(dados.sobre?.resumo, SEMENTES.resumo, fallback.sobre?.resumo),
+    corpo: textoDoPainel(dados.sobre?.corpo, { exatos: SEMENTES.resumo }),
   }
 
   return {
@@ -258,7 +253,7 @@ function mesclarComFallback(dados: Vitrine): Vitrine {
         ...dados.contato?.whatsapp,
         numero: dados.contato?.whatsapp?.numero || fallback.contato?.whatsapp?.numero,
         exibicao: dados.contato?.whatsapp?.exibicao || fallback.contato?.whatsapp?.exibicao,
-        mensagem: mensagemWhatsapp || fallback.contato?.whatsapp?.mensagem,
+        mensagem: textoOu(dados.contato?.whatsapp?.mensagem, SEMENTES.whatsapp, fallback.contato?.whatsapp?.mensagem),
       },
       instagram: { ...fallback.contato?.instagram, ...dados.contato?.instagram },
       email: dados.contato?.email || fallback.contato?.email,

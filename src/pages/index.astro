@@ -18,7 +18,15 @@ import {
 } from '../data/legado'
 import { iconeDaArea } from '../lib/icones'
 import { ORIGEM } from '../lib/dominio'
-import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite, textoDoPainel, urlMidiaVitrine } from '../lib/vitrine'
+import {
+  SEMENTES,
+  areasParaHome,
+  buscarVitrine,
+  linkWhatsapp,
+  marcaDoSite,
+  textoDoPainel,
+  urlMidiaVitrine,
+} from '../lib/vitrine'
 
 const dados = await buscarVitrine()
 const marca = marcaDoSite(dados)
@@ -31,32 +39,42 @@ const artigos = juntarArtigos(dados.blog, marca)
 const tituloPadrao = 'Raquel Moreira Teixeira | Advogada OAB/DF'
 const descricaoPadrao =
   'Advogada em Brasília, OAB/DF 27.389. Família e sucessões, trânsito, direitos de pessoas com TEA e PCD, e consumidor. Atendimento somente online.'
+function textoForaDoFallback(
+  valor: unknown,
+  reserva: string | undefined,
+  exatos: readonly string[],
+): string | undefined {
+  const texto = textoDoPainel(valor, { exatos })
+  if (!texto || texto === reserva) return undefined
+  return texto
+}
+const tituloSeoPainel = textoDoPainel(dados.identidade?.tituloSeo)
 const tituloSeo =
-  dados.identidade?.tituloSeo && dados.identidade.tituloSeo !== fallback.identidade?.tituloSeo
-    ? dados.identidade.tituloSeo
-    : tituloPadrao
+  tituloSeoPainel && tituloSeoPainel !== fallback.identidade?.tituloSeo ? tituloSeoPainel : tituloPadrao
+const descricaoPainel = textoDoPainel(dados.identidade?.descricao)
 const descricaoSeo =
-  dados.identidade?.descricao && dados.identidade.descricao !== fallback.identidade?.descricao
-    ? dados.identidade.descricao
-    : descricaoPadrao
-const frasePainel = textoDoPainel(dados.inicio?.frase, { exatos: ['O seu dia, contado com verdade e leveza.'] })
-const tituloHero = frasePainel && frasePainel !== fallback.inicio?.frase ? frasePainel : hero.titulo
+  descricaoPainel && descricaoPainel !== fallback.identidade?.descricao ? descricaoPainel : descricaoPadrao
+const frasePainel =
+  textoForaDoFallback(dados.identidade?.frase, fallback.identidade?.frase, SEMENTES.frase) ||
+  textoForaDoFallback(dados.inicio?.frase, fallback.inicio?.frase, SEMENTES.frase)
+const tituloHero = frasePainel || hero.titulo
+const especialidadeHero =
+  textoForaDoFallback(dados.identidade?.especialidade, fallback.identidade?.especialidade, SEMENTES.especialidade) ||
+  textoForaDoFallback(dados.inicio?.especialidade, fallback.inicio?.especialidade, SEMENTES.especialidade)
+const sobreTituloPainel = textoDoPainel(dados.sobre?.titulo, { exatos: SEMENTES.tituloSobre })
 const sobreTitulo =
-  dados.sobre?.titulo && dados.sobre.titulo !== fallback.sobre?.titulo ? dados.sobre.titulo : quemSou.titulo
+  sobreTituloPainel && sobreTituloPainel !== fallback.sobre?.titulo ? sobreTituloPainel : quemSou.titulo
+const sobreNomePainel = textoDoPainel(dados.sobre?.subtitulo, { exatos: SEMENTES.complemento })
 const sobreNome =
-  dados.sobre?.subtitulo && dados.sobre.subtitulo !== fallback.sobre?.subtitulo
-    ? dados.sobre.subtitulo
-    : quemSou.nome
-const sobreParagrafos = dados.sobre?.corpo?.trim()
-  ? dados.sobre.corpo.trim().split(/\n\n+/)
-  : quemSou.paragrafos
+  sobreNomePainel && sobreNomePainel !== fallback.sobre?.subtitulo ? sobreNomePainel : quemSou.nome
+const corpoPainel = textoDoPainel(dados.sobre?.corpo, { exatos: SEMENTES.resumo })
+const sobreParagrafos = corpoPainel ? corpoPainel.split(/\n\n+/) : quemSou.paragrafos
 const passos =
   dados.comoFunciona?.length && JSON.stringify(dados.comoFunciona) !== JSON.stringify(fallback.comoFunciona)
     ? dados.comoFunciona
     : comoFunciona.passos
-const tituloComo =
-  dados.inicio?.comoFuncionaTitulo?.trim() || comoFunciona.titulo
-const introComo = dados.inicio?.comoFuncionaIntro?.trim() || comoFunciona.intro
+const tituloComo = textoDoPainel(dados.inicio?.comoFuncionaTitulo) || comoFunciona.titulo
+const introComo = textoDoPainel(dados.inicio?.comoFuncionaIntro) || comoFunciona.intro
 const listaDiferenciais =
   dados.diferenciais?.length && JSON.stringify(dados.diferenciais) !== JSON.stringify(fallback.diferenciais)
     ? dados.diferenciais
@@ -130,8 +148,16 @@ const esquema = {
     <div class="envoltorio hero__grade">
       <div class="hero__conteudo">
         <p class="hero__especialidade">
-          <span>OAB/DF 27.389 · Brasília ·</span>
-          <span>Atendimento online</span>
+          {
+            especialidadeHero ? (
+              <span>{especialidadeHero}</span>
+            ) : (
+              <>
+                <span>OAB/DF 27.389 · Brasília ·</span>
+                <span>Atendimento online</span>
+              </>
+            )
+          }
         </p>
         <h1 class="hero__titulo">{tituloHero}</h1>
         <p class="hero__areas">{hero.areas}</p>
