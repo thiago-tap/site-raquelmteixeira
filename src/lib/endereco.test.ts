@@ -63,8 +63,14 @@ describe('addressDoJsonLd', () => {
     })
   })
 
-  it('sem a chave endereco, mantém só cidade e UF', () => {
-    assert.deepEqual(addressDoJsonLd(undefined, { cidade: 'Brasília', uf: 'DF' }), {
+  it('sem a chave endereco, usa a cidade e a UF da identidade', () => {
+    assert.deepEqual(addressDoJsonLd(undefined, { cidade: 'Goiânia', uf: 'GO' }), {
+      '@type': 'PostalAddress',
+      addressLocality: 'Goiânia',
+      addressRegion: 'GO',
+      addressCountry: 'BR',
+    })
+    assert.deepEqual(addressDoJsonLd(undefined), {
       '@type': 'PostalAddress',
       addressLocality: 'Brasília',
       addressRegion: 'DF',
