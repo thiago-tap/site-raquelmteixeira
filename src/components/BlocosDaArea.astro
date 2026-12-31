@@ -1,0 +1,48 @@
+---
+import TextoRico from './TextoRico.astro'
+import type { BlocoDaArea } from '../lib/conteudo-area'
+
+type Props = { blocos: BlocoDaArea[] }
+const { blocos } = Astro.props
+---
+
+{
+  blocos.map((bloco) => {
+    if (bloco.tipo === 'paragrafo') {
+      return (
+        <p class="secao__apoio">
+          <TextoRico texto={bloco.texto} />
+        </p>
+      )
+    }
+    if (bloco.tipo === 'lista') {
+      return (
+        <ul class="lista-resolve revelar">
+          {bloco.itens.map((item) => (
+            <li>
+              <span>
+                {item.titulo ? <strong>{item.titulo}:</strong> : null}{' '}
+                {item.texto ? <TextoRico texto={item.texto} /> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    if (bloco.tipo === 'passos') {
+      return (
+        <div class="grade-passos grade-passos--3">
+          {bloco.itens.map((item, i) => (
+            <article class="passo revelar">
+              <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="passo__titulo">{item.titulo}</h3>
+              <p class="passo__texto">{item.texto}</p>
+            </article>
+          ))}
+        </div>
+      )
+    }
+    const _nunca: never = bloco
+    return _nunca
+  })
+}

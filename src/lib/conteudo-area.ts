@@ -24,7 +24,14 @@ export type ConteudoDaArea = {
   faq: PerguntaDaArea[]
 }
 
-const TITULO_FAQ = 'Perguntas frequentes'
+function tituloDeFaq(nome: string): boolean {
+  const limpo = nome.replace(/:$/, '').trim().toLowerCase()
+  return limpo === 'perguntas frequentes' || limpo === 'faq'
+}
+
+export function textoSemMarcacao(texto: string): string {
+  return texto.replace(/\*\*(.+?)\*\*/g, '$1')
+}
 
 export function textoEstruturadoDaArea(valor: string | undefined): boolean {
   if (!valor) return false
@@ -132,7 +139,7 @@ export function conteudoDaArea(markdown: string): ConteudoDaArea | undefined {
         titulo = nome
         continue
       }
-      if (nome === TITULO_FAQ) {
+      if (tituloDeFaq(nome)) {
         fecharPergunta()
         if (secaoAtual) secoes.push(secaoAtual)
         secaoAtual = undefined
@@ -169,16 +176,35 @@ export function conteudoDaArea(markdown: string): ConteudoDaArea | undefined {
   }
 }
 
-/** Meta description de 140 a 160 caracteres, só com o primeiro parágrafo da página. */
-export function descricaoSeoDaArea(conteudo: ConteudoDaArea): string {
-  const paragrafo =
-    conteudo.introducao.find((bloco) => bloco.tipo === 'paragrafo')?.texto || conteudo.titulo
-  if (paragrafo.length <= 160) return paragrafo
-  const janela = paragrafo.slice(0, 160)
+function paragrafosDoConteudo(conteudo: ConteudoDaArea): string[] {
+  const blocos = [...conteudo.introducao, ...conteudo.secoes.flatMap((secao) => secao.blocos)]
+  return blocos.flatMap((bloco) => (bloco.tipo === 'paragrafo' ? [textoSemMarcacao(bloco.texto)] : []))
+}
+
+function cortarDescricao(texto: string): string {
+  if (texto.length <= 160) return texto
+  const janela = texto.slice(0, 160)
   const pontuacao = Math.max(janela.lastIndexOf(','), janela.lastIndexOf('.'), janela.lastIndexOf(';'))
   if (pontuacao >= 139) return janela.slice(0, pontuacao + 1).trim()
   const limite = janela.lastIndexOf(' ')
   return (limite >= 140 ? janela.slice(0, limite) : janela).trim()
+}
+
+/** Meta description de 140 a 160 caracteres, só com o texto da página. */
+export function descricaoSeoDaArea(conteudo: ConteudoDaArea): string {
+  const paragrafos = paragrafosDoConteudo(conteudo)
+  const primeiro = paragrafos[0] || ''
+  if (primeiro.length >= 140) return cortarDescricao(primeiro)
+  const partes = [primeiro || conteudo.titulo, conteudo.titulo, ...paragrafos.slice(1), ...conteudo.faq.map((item) => textoSemMarcacao(item.resposta))]
+  let atual = ''
+  for (const parte of partes) {
+    if (!parte || atual.includes(parte)) continue
+    const proximo = atual ? `${atual} ${parte}` : parte
+    if (proximo.length > 160) return cortarDescricao(atual.length >= 140 ? atual : proximo)
+    atual = proximo
+    if (atual.length >= 140) return atual
+  }
+  return atual
 }
 
 export function esquemaFaqDaArea(faq: readonly PerguntaDaArea[]): Record<string, unknown> | undefined {
@@ -188,8 +214,8 @@ export function esquemaFaqDaArea(faq: readonly PerguntaDaArea[]): Record<string,
     '@type': 'FAQPage',
     mainEntity: faq.map((item) => ({
       '@type': 'Question',
-      name: item.pergunta,
-      acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+      name: textoSemMarcacao(item.pergunta),
+      acceptedAnswer: { '@type': 'Answer', text: textoSemMarcacao(item.resposta) },
     })),
   }
 }

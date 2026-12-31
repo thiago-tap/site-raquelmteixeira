@@ -82,15 +82,32 @@ function itensDoPacote(pacote: PacoteDeArea): string[] {
   })
 }
 
+/** Resumo curto que o painel publica hoje. Sem `###`, a página usa o texto autorizado. */
+const RESUMO_CURTO_DO_PAINEL: Record<AreaSlug, string> = {
+  consumidor: 'Consignado não contratado, cobrança indevida e negativação.',
+  'familia-e-sucessoes': 'Pensão alimentícia, divórcio consensual, união estável e inventário.',
+  transito: 'Multas, CNH, usucapião e renúncia à propriedade de veículos.',
+  'tea-e-pcd': 'Saúde, educação inclusiva, CIPTEA, passe livre e vaga reservada.',
+}
+
+function descricaoCurtaConhecida(area: AreaDef, descricao: string | undefined): boolean {
+  if (!descricao) return true
+  return descricao === RESUMO_CURTO_DO_PAINEL[area.slug] || descricao === area.resumo
+}
+
 function conteudoPublicado(area: AreaDef, descricao: string | undefined) {
-  const markdown = textoEstruturadoDaArea(descricao) ? descricao : conteudoPadraoDasAreas[area.slug]
-  return conteudoDaArea(markdown ?? '')
+  if (textoEstruturadoDaArea(descricao)) return conteudoDaArea(descricao ?? '')
+  if (!descricaoCurtaConhecida(area, descricao)) return undefined
+  return conteudoDaArea(conteudoPadraoDasAreas[area.slug] ?? '')
 }
 
 function aplicarPacote(area: AreaDef, pacote: PacoteDeArea): AreaDef {
   const descricao = texto(pacote.descricao)
   const estruturado = textoEstruturadoDaArea(descricao)
-  const resumo = texto(pacote.resumo) || (estruturado ? undefined : descricao) || area.resumo
+  const resumo =
+    texto(pacote.resumo) ||
+    (!estruturado && descricaoCurtaConhecida(area, descricao) ? descricao : undefined) ||
+    area.resumo
   const itens = itensDoPacote(pacote)
   const etapas = etapasDoPacote(pacote)
   const ordem =
@@ -106,7 +123,7 @@ function aplicarPacote(area: AreaDef, pacote: PacoteDeArea): AreaDef {
     etapas: etapas.length ? etapas : area.etapas,
     mensagemWhatsapp: texto(pacote.mensagemWhatsapp) || area.mensagemWhatsapp,
     ordem,
-    paragrafos: !estruturado && descricao && descricao !== resumo ? [descricao] : undefined,
+    paragrafos: !conteudo && descricao ? [descricao] : undefined,
     conteudo,
     descricaoSeo: conteudo ? descricaoSeoDaArea(conteudo) : undefined,
   }

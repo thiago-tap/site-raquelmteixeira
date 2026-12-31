@@ -17,7 +17,13 @@ describe('conteudoDaArea', () => {
     for (const slug of slugs) {
       const conteudo = conteudoDaArea(conteudoPadraoDasAreas[slug])
       assert.ok(conteudo, slug)
+      const tituloEsperado = conteudoPadraoDasAreas[slug].match(/^###\s+(.+)$/m)?.[1]
+      assert.equal(conteudo.titulo, tituloEsperado, slug)
       assert.equal(conteudo.faq.length, 5, slug)
+      for (const item of conteudo.faq) {
+        assert.ok(conteudoPadraoDasAreas[slug].includes(`### ${item.pergunta}`), item.pergunta)
+        assert.ok(conteudoPadraoDasAreas[slug].includes(item.resposta), item.pergunta)
+      }
       assert.ok(conteudo.introducao.some((bloco) => bloco.tipo === 'paragrafo'), slug)
       assert.ok(conteudo.secoes.some((secao) => secao.titulo === 'Como funciona o atendimento'), slug)
       assert.ok(
@@ -51,6 +57,20 @@ describe('descricaoSeoDaArea', () => {
       const paragrafo = conteudo.introducao.find((bloco) => bloco.tipo === 'paragrafo')
       assert.ok(paragrafo && paragrafo.tipo === 'paragrafo' && paragrafo.texto.startsWith(descricao), `${slug}: ${descricao}`)
     }
+  })
+
+  it('completa a descrição quando o primeiro parágrafo é curto', () => {
+    const conteudo = conteudoDaArea(`### Título curto
+
+Parágrafo curto.
+
+### Situações comuns em que podemos ajudar
+
+Este segundo parágrafo da página completa a meta description com o restante do texto autorizado da área, sem inventar prazo, valor ou promessa.
+`)
+    assert.ok(conteudo)
+    const descricao = descricaoSeoDaArea(conteudo)
+    assert.ok(descricao.length >= 140 && descricao.length <= 160, descricao)
   })
 })
 
@@ -92,6 +112,28 @@ describe('areasPublicadas', () => {
     assert.ok(conteudo)
     const esquema = esquemaFaqDaArea(conteudo.faq)
     assert.equal(esquema?.['@type'], 'FAQPage')
-    assert.equal(Array.isArray(esquema?.mainEntity) && esquema.mainEntity.length, 5)
+    assert.ok(Array.isArray(esquema?.mainEntity))
+    assert.deepEqual(
+      esquema?.mainEntity,
+      conteudo.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.pergunta,
+        acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+      })),
+    )
+  })
+
+  it('mostra descrição em texto simples do painel quando ela não é o resumo curto', () => {
+    const areas = areasPublicadas([
+      {
+        id: 'consumidor',
+        nome: 'Direito do Consumidor',
+        descricao: 'Texto personalizado do painel, sem seções.',
+        apoio: 'Apoio curto da área.',
+      },
+    ])
+    const consumidor = areas.find((area) => area.slug === 'consumidor')
+    assert.equal(consumidor?.conteudo, undefined)
+    assert.deepEqual(consumidor?.paragrafos, ['Texto personalizado do painel, sem seções.'])
   })
 })
