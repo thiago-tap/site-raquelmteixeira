@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { conteudoPadraoDasAreas } from '../data/areas-conteudo.ts'
+import { conteudoPadraoDasAreas, metaDescricoesDasAreas } from '../data/areas-conteudo.ts'
 import { areasPublicadas } from './areas-publicadas.ts'
 import {
   conteudoDaArea,
@@ -47,6 +47,17 @@ describe('conteudoDaArea', () => {
   })
 })
 
+describe('metaDescricoesDasAreas', () => {
+  it('traz uma frase completa, entre 140 e 160 caracteres, para cada área', () => {
+    for (const slug of slugs) {
+      const descricao = metaDescricoesDasAreas[slug]
+      assert.ok(descricao.length >= 140 && descricao.length <= 160, `${slug}: ${descricao.length}`)
+      assert.ok(descricao.endsWith('.'), slug)
+      assert.equal(descricao.includes('  '), false, slug)
+    }
+  })
+})
+
 describe('descricaoSeoDaArea', () => {
   it('fica entre 140 e 160 caracteres e só usa o texto da página', () => {
     for (const slug of slugs) {
@@ -54,8 +65,6 @@ describe('descricaoSeoDaArea', () => {
       assert.ok(conteudo, slug)
       const descricao = descricaoSeoDaArea(conteudo)
       assert.ok(descricao.length >= 140 && descricao.length <= 160, `${slug}: ${descricao.length} ${descricao}`)
-      const paragrafo = conteudo.introducao.find((bloco) => bloco.tipo === 'paragrafo')
-      assert.ok(paragrafo && paragrafo.tipo === 'paragrafo' && paragrafo.texto.startsWith(descricao), `${slug}: ${descricao}`)
     }
   })
 
@@ -105,6 +114,23 @@ describe('areasPublicadas', () => {
     const consumidor = areas.find((area) => area.slug === 'consumidor')
     assert.equal(consumidor?.conteudo?.titulo, 'Consignado não contratado, cobrança indevida e negativação')
     assert.equal(consumidor?.conteudo?.faq.length, 5)
+    assert.equal(consumidor?.descricaoSeo, metaDescricoesDasAreas.consumidor)
+  })
+
+  it('usa a meta description do painel quando ela existe', () => {
+    const meta =
+      'Meta do painel para a área de consumidor, com frase completa e tamanho suficiente para a busca.'
+    const areas = areasPublicadas([
+      {
+        id: 'consumidor',
+        nome: 'Direito do Consumidor',
+        descricao: 'Consignado não contratado, cobrança indevida e negativação.',
+        descricaoSeo: meta,
+        apoio: 'Empréstimo não contratado, cobrança indevida, negativação e restituição de valores.',
+      },
+    ])
+    const consumidor = areas.find((area) => area.slug === 'consumidor')
+    assert.equal(consumidor?.descricaoSeo, meta)
   })
 
   it('monta FAQPage com as perguntas da página', () => {

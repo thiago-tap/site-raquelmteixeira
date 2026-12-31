@@ -1,4 +1,4 @@
-import { conteudoPadraoDasAreas } from '../data/areas-conteudo.ts'
+import { conteudoPadraoDasAreas, metaDescricoesDasAreas } from '../data/areas-conteudo.ts'
 import { areas, type AreaDef, type AreaSlug } from './areas.ts'
 import {
   conteudoDaArea,
@@ -20,6 +20,8 @@ export type PacoteDeArea = {
   headline?: string
   resumo?: string
   descricao?: string
+  descricaoSeo?: string
+  metaDescricao?: string
   apoio?: string
   mensagemWhatsapp?: string
   itens?: readonly string[]
@@ -125,7 +127,11 @@ function aplicarPacote(area: AreaDef, pacote: PacoteDeArea): AreaDef {
     ordem,
     paragrafos: !conteudo && descricao ? [descricao] : undefined,
     conteudo,
-    descricaoSeo: conteudo ? descricaoSeoDaArea(conteudo) : undefined,
+    descricaoSeo:
+      texto(pacote.descricaoSeo) ||
+      texto(pacote.metaDescricao) ||
+      metaDescricoesDasAreas[area.slug] ||
+      (conteudo ? descricaoSeoDaArea(conteudo) : undefined),
   }
 }
 

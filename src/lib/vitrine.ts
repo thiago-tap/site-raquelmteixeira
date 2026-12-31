@@ -89,6 +89,8 @@ export type Vitrine = {
     headline?: string
     resumo?: string
     descricao?: string
+    descricaoSeo?: string
+    metaDescricao?: string
     apoio?: string
     mensagemWhatsapp?: string
     itens: string[]
