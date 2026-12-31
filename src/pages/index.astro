@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro'
 import JsonLd from '../components/JsonLd.astro'
 import CarrosselArtigos from '../components/CarrosselArtigos.astro'
-import FormularioContato from '../components/FormularioContato.astro'
 import Icone from '../components/Icone.astro'
 import { juntarArtigos } from '../data/artigos'
 import { fallback } from '../data/fallback'
@@ -263,7 +262,7 @@ const esquema = {
   <section class="secao secao--superficie" id="diferenciais">
     <div class="envoltorio">
       <header class="secao__cabeca">
-        <p class="secao__olho">Escritório</p>
+        <p class="secao__olho">Diferenciais</p>
         <h2 class="secao__titulo">Nossos diferenciais</h2>
       </header>
       <div class="grade-texto">
@@ -284,7 +283,7 @@ const esquema = {
       <section class="secao" id="parcerias">
         <div class="envoltorio">
           <header class="secao__cabeca">
-            <p class="secao__olho">Escritório</p>
+            <p class="secao__olho">Diferenciais</p>
             <h2 class="secao__titulo">Parcerias</h2>
           </header>
           <div class="grade-parcerias">
@@ -347,8 +346,8 @@ const esquema = {
   }
 
   <section class="secao secao--superficie" id="contato" data-contato>
-    <div class="envoltorio contato-grade">
-      <header class="secao__cabeca" style="margin-bottom:0">
+    <div class="envoltorio">
+      <header class="secao__cabeca">
         <p class="secao__olho">Contato</p>
         <h2 class="secao__titulo">Entre em contato agora mesmo!</h2>
         <p class="secao__apoio">Atendimento somente online.</p>
@@ -382,13 +381,23 @@ const esquema = {
             </p>
           )
         }
-        {dados.contato?.email && <p class="secao__apoio">{dados.contato.email}</p>}
       </header>
-      <FormularioContato
-        numeroWhatsapp={dados.contato?.whatsapp?.numero}
-        areas={areas.map((a) => ({ id: a.slug, nome: a.nome }))}
-        abertura={dados.contato?.whatsapp?.mensagem}
-      />
+      {
+        whatsapp && (
+          <p>
+            <a
+              class="btn btn--claro"
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_whatsapp"
+              data-origem="contato"
+            >
+              Falar no WhatsApp
+            </a>
+          </p>
+        )
+      }
     </div>
   </section>
 </Base>

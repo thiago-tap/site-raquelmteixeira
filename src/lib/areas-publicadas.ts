@@ -4,6 +4,7 @@ import {
   conteudoDaArea,
   descricaoSeoDaArea,
   textoEstruturadoDaArea,
+  type PerguntaDaArea,
 } from './conteudo-area.ts'
 
 /**
@@ -94,7 +95,7 @@ const RESUMO_CURTO_DO_PAINEL: Record<AreaSlug, string> = {
 
 function descricaoCurtaConhecida(area: AreaDef, descricao: string | undefined): boolean {
   if (!descricao) return true
-  return descricao === RESUMO_CURTO_DO_PAINEL[area.slug] || descricao === area.resumo
+  return descricao === RESUMO_CURTO_DO_PAINEL[area.slug]
 }
 
 function conteudoPublicado(area: AreaDef, descricao: string | undefined) {
@@ -103,13 +104,15 @@ function conteudoPublicado(area: AreaDef, descricao: string | undefined) {
   return conteudoDaArea(conteudoPadraoDasAreas[area.slug] ?? '')
 }
 
+/** FAQ da página: o do texto longo, ou o autorizado quando o painel manda só parágrafos. */
+export function faqPublicado(area: AreaDef): PerguntaDaArea[] {
+  if (area.conteudo?.faq.length) return area.conteudo.faq
+  return conteudoDaArea(conteudoPadraoDasAreas[area.slug] ?? '')?.faq ?? []
+}
+
 function aplicarPacote(area: AreaDef, pacote: PacoteDeArea): AreaDef {
   const descricao = texto(pacote.descricao)
-  const estruturado = textoEstruturadoDaArea(descricao)
-  const resumo =
-    texto(pacote.resumo) ||
-    (!estruturado && descricaoCurtaConhecida(area, descricao) ? descricao : undefined) ||
-    area.resumo
+  const resumo = texto(pacote.resumo) || texto(pacote.apoio) || area.resumo
   const itens = itensDoPacote(pacote)
   const etapas = etapasDoPacote(pacote)
   const ordem =
@@ -120,7 +123,7 @@ function aplicarPacote(area: AreaDef, pacote: PacoteDeArea): AreaDef {
     nome: texto(pacote.nome) || area.nome,
     resumo,
     headline: texto(pacote.chamada) || texto(pacote.headline) || texto(pacote.frase) || area.headline,
-    apoio: texto(pacote.apoio) || area.apoio,
+    apoio: resumo,
     resolve: itens.length ? itens : area.resolve,
     etapas: etapas.length ? etapas : area.etapas,
     mensagemWhatsapp: texto(pacote.mensagemWhatsapp) || area.mensagemWhatsapp,

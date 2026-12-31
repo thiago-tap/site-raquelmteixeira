@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro'
+import { areasParaHome, buscarVitrine, linkWhatsapp, marcaDoSite } from '../lib/vitrine'
+
+const dados = await buscarVitrine()
+const marca = marcaDoSite(dados)
+const whatsapp = linkWhatsapp(dados)
+const areas = areasParaHome(dados).filter((area) => area.temPagina)
+---
+
+<Base
+  titulo={`Página não encontrada — ${marca}`}
+  descricao="A página pedida não existe neste site. Volte à página inicial ou fale pelo WhatsApp."
+  dados={dados}
+  whatsapp={whatsapp}
+  canonicalPath="/404/"
+>
+  <section class="hero-area">
+    <div class="envoltorio revelar">
+      <p class="secao__olho">Erro 404</p>
+      <h1 class="secao__titulo">Página não encontrada</h1>
+      <p class="secao__apoio">
+        Este endereço não existe. Você pode voltar à página inicial, abrir uma área de atuação ou
+        falar pelo WhatsApp.
+      </p>
+      <p>
+        <a class="btn btn--claro" href="/">Ir para a página inicial</a>
+      </p>
+      <ul class="lista-resolve">
+        {
+          areas.map((area) => (
+            <li>
+              <a href={area.rota}>{area.nome}</a>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        whatsapp && (
+          <p>
+            <a
+              class="btn btn--claro"
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_whatsapp"
+              data-origem="404"
+            >
+              Falar no WhatsApp
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </section>
+</Base>

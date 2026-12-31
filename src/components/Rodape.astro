@@ -27,7 +27,6 @@ const areas = areasParaHome(dados).filter((area) => area.temPagina)
 const whatsappSecundario = whatsappAdicionalVisivel(dados)
 const telefone = dados.contato?.whatsapp?.exibicao
 const telefoneComercial = telefoneComercialVisivel(dados)
-const email = dados.contato?.email
 const instagram = instagramDoSite(dados)
 const linkedin = linkedinVisivel(dados)
 const redes = outrasRedes(dados)
@@ -69,8 +68,8 @@ const citacao = citacaoVisivel(dados)
       </ul>
     </nav>
 
-    <nav class="rodape__nav" aria-label="Escritório">
-      <p class="rodape__rotulo">Escritório</p>
+    <nav class="rodape__nav" aria-label="Navegação">
+      <p class="rodape__rotulo">Navegação</p>
       <ul>
         <li>
           <a href="/conteudo/">Conteúdo</a>
@@ -159,14 +158,6 @@ const citacao = citacaoVisivel(dados)
             <a href={instagram.url} target="_blank" rel="noopener noreferrer">
               @{instagram.usuario || 'instagram'}
             </a>
-          </div>
-        ) : null
-      }
-      {
-        email ? (
-          <div>
-            <p class="rodape__rotulo rodape__rotulo--miudo">E-mail</p>
-            <a href={`mailto:${email}`}>{email}</a>
           </div>
         ) : null
       }

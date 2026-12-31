@@ -1,9 +1,9 @@
-import { avisoRodape, linkedin, mensagemWhatsapp, selos, whatsappExtra } from '../data/legado'
-import { origemCanonica } from './dominio'
-import { addressDoJsonLd, textoDoEndereco } from './endereco'
+import { avisoRodape, linkedin, mensagemWhatsapp, selos, whatsappExtra } from '../data/legado.ts'
+import { origemCanonica } from './dominio.ts'
+import { textoDoEndereco } from './endereco.ts'
 import type { NomeIcone } from './icones'
-import { digitosComPais, exibicaoDeNumero, telefoneE164 } from './telefone'
-import { marcaDoSite, textoDoPainel, type Vitrine } from './vitrine'
+import { digitosComPais, exibicaoDeNumero } from './telefone.ts'
+import { marcaDoSite, textoDoPainel, type Vitrine } from './vitrine.ts'
 
 const ICONES_SELO: NomeIcone[] = ['atendimento', 'qualidade', 'referencia']
 
@@ -191,25 +191,36 @@ export function sameAsDoSite(dados: Vitrine): string[] {
   return [...new Set(urls)]
 }
 
+/** Link wa.me do WhatsApp principal, sem a mensagem pré-preenchida. */
+export function urlWhatsappPrincipal(dados: Vitrine): string | undefined {
+  const numero = digitosComPais(dados.contato?.whatsapp?.numero)
+  return numero ? `https://wa.me/${numero}` : undefined
+}
+
 export function esquemaDoEscritorio(
   dados: Vitrine,
   opcoes: { descricao: string; assuntos: string[] },
 ): Record<string, unknown> {
   const origem = origemCanonica(dados.tenant?.url)
   const marca = marcaDoSite(dados)
-  const telefone =
-    telefoneE164(dados.contato?.telefone?.numero) || telefoneE164(dados.contato?.whatsapp?.numero)
-  const email = texto(dados.contato?.email)
+  const urlWhatsapp = urlWhatsappPrincipal(dados)
   return {
     '@type': ['LegalService', 'Attorney'],
     name: marca,
     url: `${origem}/`,
     image: `${origem}/marca.png`,
-    ...(telefone ? { telephone: telefone } : {}),
-    ...(email ? { email } : {}),
-    address: addressDoJsonLd(dados.contato?.endereco, dados.identidade),
     areaServed: 'BR',
     availableLanguage: 'pt-BR',
+    ...(urlWhatsapp
+      ? {
+          contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            url: urlWhatsapp,
+            availableLanguage: 'pt-BR',
+          },
+        }
+      : {}),
     description: opcoes.descricao,
     identifier: identificador(registroVisivel(dados)),
     sameAs: sameAsDoSite(dados),
