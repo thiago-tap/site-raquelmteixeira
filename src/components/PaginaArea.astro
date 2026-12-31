@@ -6,6 +6,7 @@ import JsonLd from './JsonLd.astro'
 import TextoRico from './TextoRico.astro'
 import { iconeDaArea } from '../lib/icones'
 import { areas, type AreaDef } from '../lib/areas'
+import { faqPublicado } from '../lib/areas-publicadas'
 import { esquemaFaqDaArea } from '../lib/conteudo-area'
 import {
   areasParaHome,
@@ -26,10 +27,11 @@ if (!area) throw new Error(`Área não encontrada: ${slug}`)
 const whatsapp = linkWhatsapp(dados, area.mensagemWhatsapp)
 const outras = lista.filter((a) => a.slug !== area.slug)
 const conteudo = area.conteudo
+const faq = faqPublicado(area)
 const processo = area.etapas
 const descricao =
   area.descricaoSeo || `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
-const faqJson = conteudo ? esquemaFaqDaArea(conteudo.faq) : undefined
+const faqJson = esquemaFaqDaArea(faq)
 const tituloHero = conteudo?.titulo || area.headline
 ---
 
@@ -89,28 +91,6 @@ const tituloHero = conteudo?.titulo || area.headline
           )
         })}
 
-        {conteudo.faq.length ? (
-          <section class="secao" id="faq">
-            <div class="envoltorio faq-grade">
-              <header class="secao__cabeca">
-                <p class="secao__olho">FAQ</p>
-                <h2 class="secao__titulo">Perguntas frequentes</h2>
-              </header>
-              <div class="faq">
-                {conteudo.faq.map((item) => (
-                  <details>
-                    <summary>
-                      <TextoRico texto={item.pergunta} />
-                    </summary>
-                    <p>
-                      <TextoRico texto={item.resposta} />
-                    </p>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null}
       </>
     ) : (
       <>
@@ -153,6 +133,31 @@ const tituloHero = conteudo?.titulo || area.headline
         </section>
       </>
     )
+  }
+
+  {
+    faq.length ? (
+      <section class="secao" id="faq">
+        <div class="envoltorio faq-grade">
+          <header class="secao__cabeca">
+            <p class="secao__olho">FAQ</p>
+            <h2 class="secao__titulo">Perguntas frequentes</h2>
+          </header>
+          <div class="faq">
+            {faq.map((item) => (
+              <details>
+                <summary>
+                  <TextoRico texto={item.pergunta} />
+                </summary>
+                <p>
+                  <TextoRico texto={item.resposta} />
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null
   }
 
   {

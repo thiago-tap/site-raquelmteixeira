@@ -30,7 +30,8 @@ export const areas: AreaDef[] = [
     slug: 'familia-e-sucessoes',
     rota: '/familia-e-sucessoes/',
     nome: 'Direito de Família e Sucessões',
-    resumo: 'Pensão alimentícia, divórcio consensual, união estável e inventário.',
+    resumo:
+      'Orientação em Direito de Família e Sucessões: pensão alimentícia, divórcio, reconhecimento e dissolução de união estável e inventário. Atendimento online para todo o Brasil.',
     headline: 'Pensão, divórcio, união estável e inventário',
     apoio: 'Fixação, revisão e exoneração de alimentos, divórcio consensual, união estável e inventário.',
     resolve: [
@@ -61,7 +62,8 @@ export const areas: AreaDef[] = [
     slug: 'transito',
     rota: '/transito/',
     nome: 'Direito de Trânsito',
-    resumo: 'Multas, CNH, usucapião e renúncia à propriedade de veículos.',
+    resumo:
+      'Defesa e recurso de multa, suspensão ou cassação da CNH, excesso de pontos, usucapião e renúncia à propriedade de veículos. Atendimento online para todo o Brasil.',
     headline: 'Multas, CNH e propriedade de veículos',
     apoio: 'Defesa de multa, suspensão ou cassação da CNH, usucapião e renúncia de veículos.',
     resolve: [
@@ -94,7 +96,8 @@ export const areas: AreaDef[] = [
     slug: 'tea-e-pcd',
     rota: '/tea-e-pcd/',
     nome: 'Direito das Pessoas com TEA e PCD',
-    resumo: 'Saúde, educação inclusiva, CIPTEA, passe livre e vaga reservada.',
+    resumo:
+      'Orientação jurídica para famílias de pessoas com autismo (TEA) e pessoas com deficiência: saúde, plano de saúde, escola, CIPTEA e passe livre. Atendimento online para todo o Brasil.',
     headline: 'Saúde, educação e documentos de pessoas com TEA e PCD',
     apoio: 'Tratamentos, plano de saúde, escola, CIPTEA, passe livre e vaga reservada.',
     resolve: [
@@ -129,7 +132,8 @@ export const areas: AreaDef[] = [
     slug: 'consumidor',
     rota: '/consumidor/',
     nome: 'Direito do Consumidor',
-    resumo: 'Consignado não contratado, cobrança indevida e negativação.',
+    resumo:
+      'Orientação em Direito do Consumidor para consignado não contratado, cobrança indevida, negativação indevida e restituição de valores. Atendimento online para todo o Brasil.',
     headline: 'Consignado, cobrança indevida e negativação',
     apoio: 'Empréstimo não contratado, cobrança indevida, negativação e restituição de valores.',
     resolve: [

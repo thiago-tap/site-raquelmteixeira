@@ -1,7 +1,7 @@
-import { fallback } from '../data/fallback'
-import { areasPublicadas, PACOTE_SEMENTE } from './areas-publicadas'
+import { fallback } from '../data/fallback.ts'
+import { areasPublicadas, PACOTE_SEMENTE } from './areas-publicadas.ts'
 import type { AreaDef } from './areas'
-import { digitosComPais } from './telefone'
+import { digitosComPais } from './telefone.ts'
 
 /** Subconjunto do JSON público GET /api/site-vitrine/:slug */
 export type Vitrine = {
@@ -290,7 +290,6 @@ export function mesclarComFallback(dados: Vitrine): Vitrine {
         mensagem: textoOu(dados.contato?.whatsapp?.mensagem, SEMENTES.whatsapp, fallback.contato?.whatsapp?.mensagem),
       },
       instagram: { ...fallback.contato?.instagram, ...dados.contato?.instagram },
-      email: dados.contato?.email || fallback.contato?.email,
       ...(dados.contato?.youtube?.url ? { youtube: dados.contato.youtube } : {}),
       ...(dados.contato?.telefone?.numero ? { telefone: dados.contato.telefone } : {}),
       ...(dados.contato?.whatsappAdicional?.numero

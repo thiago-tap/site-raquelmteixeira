@@ -19,16 +19,31 @@ const whatsapp = linkWhatsapp(dados)
       <p class="secao__olho">Legal</p>
       <h1 class="secao__titulo">Privacidade</h1>
       <p class="secao__apoio">
-        Este site é uma vitrine profissional. O formulário de contato apenas monta uma mensagem e
-        abre o WhatsApp no seu aparelho — os dados não são armazenados neste site.
+        Este site é uma vitrine profissional e não armazena dados enviados por você.
       </p>
       <p class="secao__apoio">
         Se houver cookies de analytics (Google Analytics / Tag Manager), eles só são ativados após
         consentimento, quando configurados no painel.
       </p>
       <p class="secao__apoio">
-        Para dúvidas sobre o tratamento de dados do escritório, fale diretamente pelo WhatsApp.
+        Para dúvidas sobre o tratamento de dados, fale diretamente pelo WhatsApp.
       </p>
+      {
+        whatsapp && (
+          <p>
+            <a
+              class="btn btn--claro"
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_whatsapp"
+              data-origem="privacidade"
+            >
+              Falar no WhatsApp
+            </a>
+          </p>
+        )
+      }
       <p><a class="btn btn--claro" href="/">Voltar à home</a></p>
     </div>
   </section>

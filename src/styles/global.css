@@ -896,57 +896,6 @@ picture.sobre-retrato img {
   color: var(--texto-suave);
 }
 
-/* ——— Contato ——— */
-.contato-grade {
-  display: grid;
-  gap: 2rem;
-}
-
-@media (width >= 52rem) {
-  .contato-grade {
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: 3rem;
-  }
-}
-
-.form-contato {
-  display: grid;
-  gap: 0.9rem;
-}
-
-.form-contato__campo {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.form-contato__campo label {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.form-contato__campo input,
-.form-contato__campo select,
-.form-contato__campo textarea {
-  font: inherit;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--linha);
-  background: color-mix(in srgb, #fff 70%, var(--papel));
-  color: var(--marrom);
-}
-
-.form-contato__campo input:focus,
-.form-contato__campo select:focus,
-.form-contato__campo textarea:focus {
-  outline: 2px solid color-mix(in srgb, var(--ouro) 55%, transparent);
-  outline-offset: 1px;
-}
-
-.form-contato__erro {
-  margin: 0;
-  color: #8a2f1d;
-  font-size: 0.88rem;
-}
-
 /* ——— Botões ——— */
 .btn {
   display: inline-flex;
@@ -2195,24 +2144,6 @@ body {
   font-size: 1.7rem;
   line-height: 1.1;
   letter-spacing: -0.015em;
-}
-
-.form-contato__campo input,
-.form-contato__campo select,
-.form-contato__campo textarea {
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--marrom) 28%, var(--ouro));
-  border-radius: 0;
-  background: transparent;
-  padding: 0.75rem 0.15rem;
-}
-
-.form-contato__campo label {
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--ouro-texto);
 }
 
 .consentimento {
