@@ -1010,6 +1010,15 @@ picture.sobre-retrato img {
   color: var(--texto-suave);
 }
 
+.texto-area {
+  display: grid;
+  gap: 1rem;
+}
+
+.texto-area .lista-resolve {
+  margin-top: 0.5rem;
+}
+
 .lista-resolve li::before {
   content: '';
   flex: none;

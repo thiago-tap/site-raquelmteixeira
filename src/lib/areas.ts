@@ -1,3 +1,5 @@
+import type { ConteudoDaArea } from './conteudo-area'
+
 export type AreaSlug = 'familia-e-sucessoes' | 'transito' | 'tea-e-pcd' | 'consumidor'
 
 export type AreaDef = {
@@ -15,6 +17,9 @@ export type AreaDef = {
   /** Página própria. A lista de assuntos fica nessa página, não no card da home. */
   temPagina: boolean
   ordem: number
+  /** Texto longo da página, vindo do painel ou do texto autorizado. */
+  conteudo?: ConteudoDaArea
+  descricaoSeo?: string
 }
 
 const msg = (area: string) =>
