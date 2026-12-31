@@ -1,0 +1,10 @@
+---
+import { partesDoTexto } from '../lib/conteudo-area'
+
+type Props = { texto: string }
+const { texto } = Astro.props
+---
+
+{
+  partesDoTexto(texto).map((parte) => (parte.forte ? <strong>{parte.texto}</strong> : parte.texto))
+}

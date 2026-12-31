@@ -1,4 +1,10 @@
-import { areas, type AreaDef, type AreaSlug } from './areas'
+import { conteudoPadraoDasAreas } from '../data/areas-conteudo.ts'
+import { areas, type AreaDef, type AreaSlug } from './areas.ts'
+import {
+  conteudoDaArea,
+  descricaoSeoDaArea,
+  textoEstruturadoDaArea,
+} from './conteudo-area.ts'
 
 /**
  * Pacote que vira área no site.
@@ -76,13 +82,20 @@ function itensDoPacote(pacote: PacoteDeArea): string[] {
   })
 }
 
+function conteudoPublicado(area: AreaDef, descricao: string | undefined) {
+  const markdown = textoEstruturadoDaArea(descricao) ? descricao : conteudoPadraoDasAreas[area.slug]
+  return conteudoDaArea(markdown ?? '')
+}
+
 function aplicarPacote(area: AreaDef, pacote: PacoteDeArea): AreaDef {
-  const resumo = texto(pacote.resumo) || texto(pacote.descricao) || area.resumo
   const descricao = texto(pacote.descricao)
+  const estruturado = textoEstruturadoDaArea(descricao)
+  const resumo = texto(pacote.resumo) || (estruturado ? undefined : descricao) || area.resumo
   const itens = itensDoPacote(pacote)
   const etapas = etapasDoPacote(pacote)
   const ordem =
     typeof pacote.ordem === 'number' && Number.isFinite(pacote.ordem) ? pacote.ordem : area.ordem
+  const conteudo = conteudoPublicado(area, descricao)
   return {
     ...area,
     nome: texto(pacote.nome) || area.nome,
@@ -93,7 +106,9 @@ function aplicarPacote(area: AreaDef, pacote: PacoteDeArea): AreaDef {
     etapas: etapas.length ? etapas : area.etapas,
     mensagemWhatsapp: texto(pacote.mensagemWhatsapp) || area.mensagemWhatsapp,
     ordem,
-    paragrafos: descricao && descricao !== resumo ? [descricao] : undefined,
+    paragrafos: !estruturado && descricao && descricao !== resumo ? [descricao] : undefined,
+    conteudo,
+    descricaoSeo: conteudo ? descricaoSeoDaArea(conteudo) : undefined,
   }
 }
 
@@ -114,12 +129,14 @@ export function areasPublicadas(pacotes: readonly PacoteDeArea[] | undefined): A
     if (!atual || ordemNova < ordemAtual) escolhidos.set(slug, pacote)
   }
 
-  if (escolhidos.size === 0) return areas.map((area) => ({ ...area }))
+  if (escolhidos.size === 0) {
+    return areas.map((area) => aplicarPacote(area, { id: area.slug, nome: area.nome }))
+  }
 
   return areas
     .map((area) => {
       const pacote = escolhidos.get(area.slug)
-      return pacote ? aplicarPacote(area, pacote) : area
+      return pacote ? aplicarPacote(area, pacote) : aplicarPacote(area, { id: area.slug, nome: area.nome })
     })
     .sort((a, b) => a.ordem - b.ordem || a.slug.localeCompare(b.slug))
 }

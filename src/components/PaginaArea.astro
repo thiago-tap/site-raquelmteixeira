@@ -1,8 +1,11 @@
 ---
 import Base from '../layouts/Base.astro'
 import Icone from './Icone.astro'
+import JsonLd from './JsonLd.astro'
+import TextoRico from './TextoRico.astro'
 import { iconeDaArea } from '../lib/icones'
 import { areas, type AreaDef } from '../lib/areas'
+import { esquemaFaqDaArea, type BlocoDaArea } from '../lib/conteudo-area'
 import {
   areasParaHome,
   buscarVitrine,
@@ -21,8 +24,16 @@ if (!area) throw new Error(`Área não encontrada: ${slug}`)
 
 const whatsapp = linkWhatsapp(dados, area.mensagemWhatsapp)
 const outras = lista.filter((a) => a.slug !== area.slug)
+const conteudo = area.conteudo
 const processo = area.etapas
-const descricao = `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
+const descricao =
+  area.descricaoSeo || `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
+const faqJson = conteudo ? esquemaFaqDaArea(conteudo.faq) : undefined
+const tituloHero = conteudo?.titulo || area.headline
+
+function passosDe(blocos: BlocoDaArea[]) {
+  return blocos.flatMap((bloco) => (bloco.tipo === 'passos' ? bloco.itens : []))
+}
 ---
 
 <Base
@@ -32,11 +43,12 @@ const descricao = `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
   whatsapp={whatsapp}
   canonicalPath={area.rota}
 >
+  {faqJson && <JsonLd dados={faqJson} slot="head" />}
   <section class="hero-area" data-hero>
     <div class="envoltorio">
       <p class="secao__olho">Área de atuação</p>
       <Icone nome={iconeDaArea[area.slug]} />
-      <h1 class="secao__titulo">{area.headline}</h1>
+      <h1 class="secao__titulo">{tituloHero}</h1>
       <p class="secao__apoio">{area.apoio}</p>
       {
         whatsapp && (
@@ -55,59 +67,152 @@ const descricao = `${area.headline}. ${area.apoio}`.replace(/\s+/g, ' ').trim()
     </div>
   </section>
 
-  <section class="secao">
-    <div class="envoltorio">
-      <header class="secao__cabeca revelar">
-        <p class="secao__olho">O que resolve</p>
-        <h2 class="secao__titulo">{area.nome}</h2>
-        <p class="secao__apoio">{area.resumo}</p>
-      </header>
-      {area.paragrafos?.map((p) => <p class="secao__apoio">{p}</p>)}
-      {
-        area.resolve.length ? (
-          <ul class="lista-resolve revelar">
-            {area.resolve.map((item) => <li>{item}</li>)}
-          </ul>
-        ) : null
-      }
-    </div>
-  </section>
+  {
+    conteudo ? (
+      <>
+        <section class="secao">
+          <div class="envoltorio texto-area">
+            {conteudo.introducao.map((bloco) =>
+              bloco.tipo === 'paragrafo' ? (
+                <p class="secao__apoio">
+                  <TextoRico texto={bloco.texto} />
+                </p>
+              ) : null,
+            )}
+          </div>
+        </section>
 
-  <section class="secao secao--superficie">
-    <div class="envoltorio">
-      <header class="secao__cabeca revelar">
-        <p class="secao__olho">Como funciona</p>
-        <h2 class="secao__titulo">Etapas do atendimento</h2>
-      </header>
-      <div class="grade-passos grade-passos--3">
-        {
-          processo.map((item, i) => (
-            <article class="passo revelar">
-              <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
-              <h3 class="passo__titulo">{item.titulo}</h3>
-              <p class="passo__texto">{item.texto}</p>
-            </article>
-          ))
-        }
-      </div>
-      {
-        whatsapp && (
-          <p style="margin-top:2rem">
-            <a
-              class="btn"
-              href={whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-evento="clique_whatsapp"
-              data-origem="area"
-            >
-              WhatsApp — {area.nome}
-            </a>
-          </p>
-        )
-      }
-    </div>
-  </section>
+        {conteudo.secoes.map((secao, indice) => {
+          const passos = passosDe(secao.blocos)
+          const superficie = indice % 2 === 1
+          return (
+            <section class:list={['secao', superficie && 'secao--superficie']}>
+              <div class="envoltorio">
+                <header class="secao__cabeca revelar">
+                  <h2 class="secao__titulo">{secao.titulo}</h2>
+                </header>
+                <div class="texto-area">
+                  {secao.blocos.map((bloco) => {
+                    if (bloco.tipo === 'paragrafo') {
+                      return (
+                        <p class="secao__apoio">
+                          <TextoRico texto={bloco.texto} />
+                        </p>
+                      )
+                    }
+                    if (bloco.tipo === 'lista') {
+                      return (
+                        <ul class="lista-resolve revelar">
+                          {bloco.itens.map((item) => (
+                            <li>
+                              <span>
+                                {item.titulo ? <strong>{item.titulo}:</strong> : null}{' '}
+                                {item.texto ? <TextoRico texto={item.texto} /> : null}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )
+                    }
+                    return null
+                  })}
+                </div>
+                {passos.length ? (
+                  <div class="grade-passos grade-passos--3">
+                    {passos.map((item, i) => (
+                      <article class="passo revelar">
+                        <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
+                        <h3 class="passo__titulo">{item.titulo}</h3>
+                        <p class="passo__texto">{item.texto}</p>
+                      </article>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          )
+        })}
+
+        {conteudo.faq.length ? (
+          <section class="secao" id="faq">
+            <div class="envoltorio faq-grade">
+              <header class="secao__cabeca">
+                <p class="secao__olho">FAQ</p>
+                <h2 class="secao__titulo">Perguntas frequentes</h2>
+              </header>
+              <div class="faq">
+                {conteudo.faq.map((item) => (
+                  <details>
+                    <summary>{item.pergunta}</summary>
+                    <p>{item.resposta}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+      </>
+    ) : (
+      <>
+        <section class="secao">
+          <div class="envoltorio">
+            <header class="secao__cabeca revelar">
+              <p class="secao__olho">O que resolve</p>
+              <h2 class="secao__titulo">{area.nome}</h2>
+              <p class="secao__apoio">{area.resumo}</p>
+            </header>
+            {area.paragrafos?.map((p) => <p class="secao__apoio">{p}</p>)}
+            {
+              area.resolve.length ? (
+                <ul class="lista-resolve revelar">
+                  {area.resolve.map((item) => <li>{item}</li>)}
+                </ul>
+              ) : null
+            }
+          </div>
+        </section>
+
+        <section class="secao secao--superficie">
+          <div class="envoltorio">
+            <header class="secao__cabeca revelar">
+              <p class="secao__olho">Como funciona</p>
+              <h2 class="secao__titulo">Etapas do atendimento</h2>
+            </header>
+            <div class="grade-passos grade-passos--3">
+              {
+                processo.map((item, i) => (
+                  <article class="passo revelar">
+                    <span class="passo__num">{String(i + 1).padStart(2, '0')}</span>
+                    <h3 class="passo__titulo">{item.titulo}</h3>
+                    <p class="passo__texto">{item.texto}</p>
+                  </article>
+                ))
+              }
+            </div>
+          </div>
+        </section>
+      </>
+    )
+  }
+
+  {
+    whatsapp && (
+      <section class="secao">
+        <div class="envoltorio">
+          <a
+            class="btn"
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-evento="clique_whatsapp"
+            data-origem="area"
+          >
+            WhatsApp — {area.nome}
+          </a>
+        </div>
+      </section>
+    )
+  }
 
   <section class="secao">
     <div class="envoltorio">
