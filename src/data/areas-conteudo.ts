@@ -217,3 +217,15 @@ Os critérios variam conforme o benefício e as regras do órgão responsável. 
 Sim. O atendimento é somente online, pelo WhatsApp, e os laudos e documentos podem ser enviados por esse canal.
 `,
 }
+
+/** Meta description própria de cada área. Frase completa, entre 140 e 160 caracteres. */
+export const metaDescricoesDasAreas: Record<AreaSlug, string> = {
+  consumidor:
+    'Orientação em Direito do Consumidor sobre consignado não contratado, cobrança indevida e negativação, com atendimento somente online pelo WhatsApp.',
+  'familia-e-sucessoes':
+    'Pensão alimentícia, divórcio consensual, união estável e inventário. Orientação em Família e Sucessões, com atendimento somente online pelo WhatsApp.',
+  transito:
+    'Orientação em Direito de Trânsito sobre multas, CNH, usucapião e renúncia à propriedade de veículos, com atendimento somente online pelo WhatsApp.',
+  'tea-e-pcd':
+    'Orientação jurídica sobre saúde, educação inclusiva e direitos de pessoas com TEA e PCD, com atendimento somente online pelo WhatsApp e análise do caso.',
+}
